@@ -23,7 +23,21 @@
         .btn-blue { background: #2563eb; color: white; } .btn-blue:hover { background: #3b82f6; }
         .btn-amber { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; }
         .btn-rose { background: rgba(225, 29, 72, 0.85); color: white; } .btn-rose:hover { background: #e11d48; }
-        .btn-google { background: #ffffff; color: #0f172a; font-weight: 700; } .btn-google:hover { background: #e2e8f0; }
+
+        .btn-google {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            color: #0f172a;
+            font-weight: 700;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+            border-radius: 10px;
+        }
+        .btn-google:hover {
+            background: #ffffff;
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+        }
 
         .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5); }
         .grid-6 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
@@ -42,6 +56,18 @@
         th { border-bottom: 1px solid #1e293b; padding: 12px; color: #94a3b8; font-weight: 500; }
         td { border-bottom: 1px solid #0f172a; padding: 8px 12px; }
         tr:hover { background: #1e293b; }
+
+        /* Hide Powered by Netlify badge / floating overlay */
+        [class*="netlify-badge"],
+        [id*="netlify-badge"],
+        [data-netlify-badge],
+        a[href*="netlify.com"][style*="position: fixed"],
+        a[href*="netlify.com"][style*="bottom"] {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -96,8 +122,13 @@
 
             <!-- GOOGLE SIGN IN / SIGN UP -->
             <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #1e293b;">
-                <button type="button" onclick="handleGoogleAuth()" class="btn btn-google" style="width: 100%; padding: 10px; font-size: 13px;">
-                    <span>G</span>
+                <button type="button" onclick="handleGoogleAuth()" class="btn btn-google" style="width: 100%; padding: 11px 14px; font-size: 13px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.11C3.23 21.3 7.28 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.26C.46 8.2 0 10.04 0 12s.46 3.8 1.26 5.39l4.02-3.11z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.23 2.7 1.26 6.61l4.02 3.11c.95-2.85 3.6-4.97 6.72-4.97z"/>
+                    </svg>
                     <span>Continue with Google</span>
                 </button>
             </div>
@@ -108,6 +139,7 @@
     <div id="resetPasswordModal" class="modal-overlay hidden">
         <div class="modal-content" style="max-width: 380px; text-align: left;">
             <h3 style="color: #34d399; font-size: 18px; margin-bottom: 12px;">🔑 Set New Password</h3>
+            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Enter and confirm your new password to complete recovery.</p>
             <form onsubmit="handleUpdatePassword(event)" style="display: flex; flex-direction: column; gap: 12px;">
                 <div>
                     <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">New Password</label>
@@ -483,6 +515,7 @@
         let currentUser = null;
         let accountsMap = {};
         let lastDeletedMonthData = null;
+        let isRecoveryMode = false;
 
         const motivationQuotes = [
             "Trade what you see, not what you think. Risk management always comes first.",
@@ -491,6 +524,12 @@
             "A good trader waits patiently for the best setup; a bad trader rushes into FOMO.",
             "Losses are just tuition fees for your trading business. Learn and move forward."
         ];
+
+        function hasRecoveryParamsInUrl() {
+            const hash = window.location.hash || "";
+            const search = window.location.search || "";
+            return /type=recovery|recovery_token|token_hash=.*type=recovery/i.test(hash + "&" + search);
+        }
 
         function setDailyMotivation() {
             const el = document.getElementById('dailyMotivationText');
@@ -512,28 +551,79 @@
             return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test((email || "").trim());
         }
 
+        function resetUserWorkspaceState() {
+            accountsMap = {};
+            lastDeletedMonthData = null;
+            document.getElementById('accountSelect').innerHTML = '<option value="">No Account</option>';
+            document.getElementById('tradeTableBody').innerHTML = '';
+            document.getElementById('undoBtn').classList.add('hidden');
+            document.getElementById('headerUserLabel').innerText = "Trading Dashboard";
+            document.getElementById('winRateDisplay').innerText = "0%";
+            document.getElementById('totalPnlDisplay').innerText = "$0.00";
+            document.getElementById('largestWinDisplay').innerText = "$0.00";
+            document.getElementById('largestLossDisplay').innerText = "$0.00";
+            document.getElementById('totalTradesDisplay').innerText = "0";
+            document.getElementById('profitFactorDisplay').innerText = "0.0";
+            document.getElementById('currentBalanceDisplay').innerText = "$0.00";
+            document.getElementById('todaysPnlDisplay').innerText = "$0.00";
+
+            if (equityChart) {
+                equityChart.data.labels = ['Start'];
+                equityChart.data.datasets[0].data = [0];
+                equityChart.update();
+            }
+        }
+
+        function hideExternalBadges() {
+            document.querySelectorAll('a[href*="netlify.com"], div, span').forEach(el => {
+                const txt = (el.textContent || "").trim();
+                if (txt === "Powered by Netlify" && el.children.length === 0) {
+                    const parent = el.closest('a, div');
+                    if (parent && parent.offsetHeight < 90 && parent.offsetWidth < 320) {
+                        parent.style.setProperty('display', 'none', 'important');
+                    }
+                }
+            });
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             syncReferralUI();
             setDailyMotivation();
             populateYearsAndMonths();
             initChart();
+            hideExternalBadges();
+
+            if (hasRecoveryParamsInUrl()) {
+                isRecoveryMode = true;
+            }
 
             const { data: { session } } = await sb.auth.getSession();
-            if (session && session.user) {
+
+            if (isRecoveryMode && session && session.user) {
+                openResetPasswordModal();
+            } else if (session && session.user) {
                 await startAuthenticatedSession(session.user);
             } else {
                 showAuthScreen();
             }
 
             sb.auth.onAuthStateChange(async (event, sess) => {
-                if (event === 'PASSWORD_RECOVERY') {
+                if (event === 'PASSWORD_RECOVERY' || hasRecoveryParamsInUrl()) {
+                    isRecoveryMode = true;
                     openResetPasswordModal();
                 } else if (event === 'SIGNED_IN' && sess?.user) {
+                    if (isRecoveryMode) {
+                        openResetPasswordModal();
+                        return;
+                    }
                     if (!currentUser || currentUser.id !== sess.user.id) {
+                        resetUserWorkspaceState();
                         await startAuthenticatedSession(sess.user);
                     }
                 } else if (event === 'SIGNED_OUT') {
+                    isRecoveryMode = false;
                     currentUser = null;
+                    resetUserWorkspaceState();
                     showAuthScreen();
                 }
             });
@@ -571,6 +661,7 @@
 
         async function handleSignIn(e) {
             e.preventDefault();
+            isRecoveryMode = false;
             const email = document.getElementById('signInEmail').value.trim().toLowerCase();
             const password = document.getElementById('signInPassword').value;
 
@@ -585,12 +676,14 @@
                 return;
             }
             if (data.user) {
+                resetUserWorkspaceState();
                 await startAuthenticatedSession(data.user);
             }
         }
 
         async function handleSignUp(e) {
             e.preventDefault();
+            isRecoveryMode = false;
             const name = document.getElementById('signUpName').value.trim();
             const email = document.getElementById('signUpEmail').value.trim().toLowerCase();
             const password = document.getElementById('signUpPassword').value;
@@ -604,7 +697,8 @@
                 email,
                 password,
                 options: {
-                    data: { full_name: name }
+                    data: { full_name: name },
+                    emailRedirectTo: window.location.origin + "/"
                 }
             });
 
@@ -614,6 +708,7 @@
             }
 
             if (data.user && data.session) {
+                resetUserWorkspaceState();
                 await startAuthenticatedSession(data.user);
             } else {
                 showCustomAlert("Verify Gmail", "Check your Gmail inbox to confirm your account, then sign in.", "success");
@@ -631,7 +726,7 @@
             }
 
             const { error } = await sb.auth.resetPasswordForEmail(email, {
-                redirectTo: window.location.origin + window.location.pathname
+                redirectTo: window.location.origin + "/"
             });
 
             if (error) {
@@ -639,7 +734,7 @@
                 return;
             }
 
-            showCustomAlert("Reset Link Sent", "Check your Gmail inbox for the password reset link.", "success");
+            showCustomAlert("Reset Link Sent", "Check your Gmail inbox and click the reset link to set a new password.", "success");
         }
 
         function openResetPasswordModal() {
@@ -667,19 +762,26 @@
                 return;
             }
 
+            isRecoveryMode = false;
+            if (window.location.hash || window.location.search.includes("code=")) {
+                window.history.replaceState({}, document.title, window.location.origin + "/");
+            }
+
             document.getElementById('resetPasswordModal').classList.add('hidden');
             showCustomAlert("Password Updated", "Your password has been updated successfully.", "success");
 
             if (data?.user) {
+                resetUserWorkspaceState();
                 await startAuthenticatedSession(data.user);
             }
         }
 
         async function handleGoogleAuth() {
+            isRecoveryMode = false;
             const { error } = await sb.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    redirectTo: window.location.origin + window.location.pathname
+                    redirectTo: window.location.origin + "/"
                 }
             });
             if (error) {
@@ -688,10 +790,19 @@
         }
 
         async function handleSignOut() {
+            isRecoveryMode = false;
+            currentUser = null;
+            resetUserWorkspaceState();
             await sb.auth.signOut();
+            showAuthScreen();
         }
 
         async function startAuthenticatedSession(user) {
+            if (!user || !user.id) {
+                showAuthScreen();
+                return;
+            }
+
             if (user.email && !isValidGmail(user.email)) {
                 await sb.auth.signOut();
                 showCustomAlert("Gmail Only", "Please sign in with a valid @gmail.com account.", "danger");
@@ -699,13 +810,15 @@
             }
 
             currentUser = user;
+            resetUserWorkspaceState();
+
             document.getElementById('authModal').classList.add('hidden');
             document.getElementById('resetPasswordModal').classList.add('hidden');
             document.getElementById('mainApp').style.opacity = "1";
             document.getElementById('mainApp').style.pointerEvents = "auto";
 
             const displayName = user.user_metadata?.full_name || user.email;
-            document.getElementById('headerUserLabel').innerText = displayName;
+            document.getElementById('headerUserLabel').innerText = `${displayName} (${user.email})`;
 
             await loadAccountsAndTradesFromDb();
 
@@ -719,10 +832,14 @@
         }
 
         async function loadAccountsAndTradesFromDb() {
+            if (!currentUser || !currentUser.id) return;
+
+            const activeUserId = currentUser.id;
+
             const { data: accRows, error: accErr } = await sb
                 .from('trading_accounts')
-                .select('id, name, capital')
-                .eq('user_id', currentUser.id)
+                .select('id, name, capital, user_id')
+                .eq('user_id', activeUserId)
                 .order('created_at', { ascending: true });
 
             if (accErr) {
@@ -732,8 +849,8 @@
 
             const { data: tradeRows, error: trErr } = await sb
                 .from('trades')
-                .select('id, account_id, trade_date, session, pair, trade_type, pnl, mindset, setup')
-                .eq('user_id', currentUser.id)
+                .select('id, account_id, trade_date, session, pair, trade_type, pnl, mindset, setup, user_id')
+                .eq('user_id', activeUserId)
                 .order('trade_date', { ascending: true });
 
             if (trErr) {
@@ -741,32 +858,39 @@
                 return;
             }
 
+            if (!currentUser || currentUser.id !== activeUserId) return;
+
             const tradesByAccId = {};
-            (tradeRows || []).forEach(t => {
-                if (!tradesByAccId[t.account_id]) tradesByAccId[t.account_id] = [];
-                tradesByAccId[t.account_id].push({
-                    id: t.id,
-                    date: t.trade_date,
-                    session: t.session,
-                    pair: t.pair,
-                    type: t.trade_type,
-                    pnl: parseFloat(t.pnl) || 0,
-                    mindset: t.mindset || "",
-                    setup: t.setup || ""
+            (tradeRows || [])
+                .filter(t => t.user_id === activeUserId)
+                .forEach(t => {
+                    if (!tradesByAccId[t.account_id]) tradesByAccId[t.account_id] = [];
+                    tradesByAccId[t.account_id].push({
+                        id: t.id,
+                        date: t.trade_date,
+                        session: t.session,
+                        pair: t.pair,
+                        type: t.trade_type,
+                        pnl: parseFloat(t.pnl) || 0,
+                        mindset: t.mindset || "",
+                        setup: t.setup || ""
+                    });
                 });
-            });
 
             accountsMap = {};
-            (accRows || []).forEach(acc => {
-                accountsMap[acc.name] = {
-                    id: acc.id,
-                    capital: parseFloat(acc.capital) || 0,
-                    trades: tradesByAccId[acc.id] || []
-                };
-            });
+            (accRows || [])
+                .filter(acc => acc.user_id === activeUserId)
+                .forEach(acc => {
+                    accountsMap[acc.name] = {
+                        id: acc.id,
+                        capital: parseFloat(acc.capital) || 0,
+                        trades: tradesByAccId[acc.id] || []
+                    };
+                });
         }
 
         async function createAccountInDb(name, capital) {
+            if (!currentUser || !currentUser.id) return false;
             const { error } = await sb
                 .from('trading_accounts')
                 .insert({
@@ -798,6 +922,7 @@
         function closeWithdrawModal() { document.getElementById('withdrawModal').classList.add('hidden'); }
 
         async function confirmWithdraw() {
+            if (!currentUser || !currentUser.id) return;
             const date = document.getElementById('withdrawDateInput').value;
             const rawAmount = parseFloat(document.getElementById('withdrawAmountInput').value);
             const note = document.getElementById('withdrawNoteInput').value.trim();
@@ -959,6 +1084,7 @@
         function closeRenameModal() { document.getElementById('renameAccountModal').classList.add('hidden'); }
 
         async function confirmRenameAccount() {
+            if (!currentUser || !currentUser.id) return;
             const oldName = document.getElementById('accountSelect').value;
             const newName = document.getElementById('renameAccInput').value.trim();
             if (!newName || newName === oldName || accountsMap[newName] || !accountsMap[oldName]) return;
@@ -982,6 +1108,7 @@
         }
 
         function deleteCurrentAccount() {
+            if (!currentUser || !currentUser.id) return;
             const accName = document.getElementById('accountSelect').value;
             if (!accName || !accountsMap[accName]) return;
 
@@ -1017,6 +1144,7 @@
         function closeAddTradeModal() { document.getElementById('addTradeModal').classList.add('hidden'); }
 
         async function saveNewTrade() {
+            if (!currentUser || !currentUser.id) return;
             const date = document.getElementById('tradeDateInput').value;
             const pnl = parseFloat(document.getElementById('tradePnlInput').value);
             if (!date || isNaN(pnl)) return;
@@ -1069,7 +1197,7 @@
             const tb = document.getElementById('tradeTableBody');
             tb.innerHTML = '';
 
-            if (accName && accountsMap[accName]) {
+            if (currentUser && accName && accountsMap[accName]) {
                 accountsMap[accName].trades.forEach(trade => {
                     if (trade.date && trade.date.startsWith(prefix)) {
                         renderTradeRow(trade);
@@ -1080,6 +1208,7 @@
         }
 
         function clearCurrentMonthData() {
+            if (!currentUser || !currentUser.id) return;
             const accName = document.getElementById('accountSelect').value;
             if (!accName || !accountsMap[accName]) return;
 
@@ -1113,9 +1242,14 @@
         }
 
         async function undoClearMonthData() {
-            if (!lastDeletedMonthData || lastDeletedMonthData.length === 0) return;
+            if (!currentUser || !currentUser.id || !lastDeletedMonthData || lastDeletedMonthData.length === 0) return;
 
-            const { error } = await sb.from('trades').insert(lastDeletedMonthData);
+            const safeRows = lastDeletedMonthData.map(row => ({
+                ...row,
+                user_id: currentUser.id
+            }));
+
+            const { error } = await sb.from('trades').insert(safeRows);
             if (error) {
                 showCustomAlert("Undo Failed", error.message, "danger");
                 return;
@@ -1179,7 +1313,7 @@
         async function updateTradeRowInDb(el) {
             const row = el.closest('tr');
             const tradeId = row.dataset.tradeId;
-            if (!tradeId || !currentUser) return;
+            if (!tradeId || !currentUser || !currentUser.id) return;
 
             const updatedFields = {
                 trade_date: row.querySelectorAll('input')[0].value,
@@ -1209,7 +1343,7 @@
         async function deleteTradeRowInDb(btn) {
             const row = btn.closest('tr');
             const tradeId = row.dataset.tradeId;
-            if (!tradeId || !currentUser) return;
+            if (!tradeId || !currentUser || !currentUser.id) return;
 
             const { error } = await sb
                 .from('trades')
@@ -1229,7 +1363,7 @@
         function updateDashboard() {
             const currency = document.getElementById('currencySelect').value;
             const accName = document.getElementById('accountSelect').value;
-            const acc = accName && accountsMap[accName] ? accountsMap[accName] : null;
+            const acc = currentUser && accName && accountsMap[accName] ? accountsMap[accName] : null;
 
             let startingCapital = acc ? parseFloat(acc.capital) || 0 : 0;
             let totalPnl = 0, totalTrades = 0, wins = 0, grossWin = 0, grossLoss = 0, maxWin = 0, maxLoss = 0, todaysPnl = 0;
