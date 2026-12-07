@@ -57,10 +57,10 @@
         td { border-bottom: 1px solid #0f172a; padding: 8px 12px; }
         tr:hover { background: #1e293b; }
 
-        /* Hide Powered by Netlify badge / floating overlay */
         [class*="netlify-badge"],
         [id*="netlify-badge"],
         [data-netlify-badge],
+        iframe[src*="netlify"],
         a[href*="netlify.com"][style*="position: fixed"],
         a[href*="netlify.com"][style*="bottom"] {
             display: none !important;
@@ -103,12 +103,8 @@
                 </button>
             </form>
 
-            <!-- SIGN UP FORM (GMAIL ONLY) -->
+            <!-- SIGN UP FORM (GMAIL ONLY, NO NAME FIELD) -->
             <form id="signUpForm" onsubmit="handleSignUp(event)" class="hidden" style="display: flex; flex-direction: column; gap: 12px; text-align: left;">
-                <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Name</label>
-                    <input type="text" id="signUpName" required placeholder="Your Name">
-                </div>
                 <div>
                     <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Gmail</label>
                     <input type="email" id="signUpEmail" required pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$" title="Please enter a valid @gmail.com address" placeholder="name@gmail.com">
@@ -525,6 +521,15 @@
             "Losses are just tuition fees for your trading business. Learn and move forward."
         ];
 
+        function extractDisplayNameFromEmail(email) {
+            if (!email) return "Trader";
+            const localPart = email.split('@')[0] || "Trader";
+            return localPart
+                .replace(/[._-]+/g, ' ')
+                .trim()
+                .replace(/\b\w/g, ch => ch.toUpperCase());
+        }
+
         function hasRecoveryParamsInUrl() {
             const hash = window.location.hash || "";
             const search = window.location.search || "";
@@ -575,16 +580,27 @@
         }
 
         function hideExternalBadges() {
-            document.querySelectorAll('a[href*="netlify.com"], div, span').forEach(el => {
+            document.querySelectorAll('a, div, span, iframe').forEach(el => {
                 const txt = (el.textContent || "").trim();
-                if (txt === "Powered by Netlify" && el.children.length === 0) {
-                    const parent = el.closest('a, div');
-                    if (parent && parent.offsetHeight < 90 && parent.offsetWidth < 320) {
-                        parent.style.setProperty('display', 'none', 'important');
+                const href = (el.getAttribute && el.getAttribute('href')) || "";
+                const cls = (typeof el.className === 'string') ? el.className : "";
+                if (
+                    /netlify-badge/i.test(cls) ||
+                    /netlify\.com/i.test(href) ||
+                    (txt === "Powered by Netlify" && el.children.length <= 2)
+                ) {
+                    const target = el.closest('a, [class*="netlify"], div') || el;
+                    if (target && target.id !== 'mainApp' && target.offsetHeight < 100 && target.offsetWidth < 360) {
+                        target.style.setProperty('display', 'none', 'important');
+                        target.style.setProperty('visibility', 'hidden', 'important');
                     }
                 }
             });
         }
+
+        const badgeObserver = new MutationObserver(() => hideExternalBadges());
+        badgeObserver.observe(document.documentElement, { childList: true, subtree: true });
+        setInterval(hideExternalBadges, 1000);
 
         window.addEventListener('DOMContentLoaded', async () => {
             syncReferralUI();
@@ -684,7 +700,6 @@
         async function handleSignUp(e) {
             e.preventDefault();
             isRecoveryMode = false;
-            const name = document.getElementById('signUpName').value.trim();
             const email = document.getElementById('signUpEmail').value.trim().toLowerCase();
             const password = document.getElementById('signUpPassword').value;
 
@@ -693,11 +708,13 @@
                 return;
             }
 
+            const autoName = extractDisplayNameFromEmail(email);
+
             const { data, error } = await sb.auth.signUp({
                 email,
                 password,
                 options: {
-                    data: { full_name: name },
+                    data: { full_name: autoName },
                     emailRedirectTo: window.location.origin + "/"
                 }
             });
@@ -817,7 +834,7 @@
             document.getElementById('mainApp').style.opacity = "1";
             document.getElementById('mainApp').style.pointerEvents = "auto";
 
-            const displayName = user.user_metadata?.full_name || user.email;
+            const displayName = user.user_metadata?.full_name || extractDisplayNameFromEmail(user.email);
             document.getElementById('headerUserLabel').innerText = `${displayName} (${user.email})`;
 
             await loadAccountsAndTradesFromDb();
