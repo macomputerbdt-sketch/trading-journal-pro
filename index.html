@@ -2,1441 +2,1045 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pro Trading Journal</title>
-
-    <meta name="theme-color" content="#020617">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        body { background-color: #020617; color: #f8fafc; min-height: 100vh; padding: 12px; user-select: none; }
-        @media(min-width: 768px) { body { padding: 32px; } }
+        body { background: #020617; color: #f8fafc; min-height: 100vh; padding: 14px; }
+        @media (min-width: 768px) { body { padding: 28px; } }
 
-        .max-w-7xl { max-width: 80rem; margin: 0 auto; }
+        .container { max-width: 1280px; margin: 0 auto; }
         .hidden { display: none !important; }
 
-        .btn { padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
-        .btn-emerald { background: #059669; color: white; } .btn-emerald:hover { background: #10b981; }
-        .btn-slate { background: #0f172a; border: 1px solid #1e293b; color: #cbd5e1; } .btn-slate:hover { background: #1e293b; }
-        .btn-blue { background: #2563eb; color: white; } .btn-blue:hover { background: #3b82f6; }
-        .btn-amber { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; }
-        .btn-rose { background: rgba(225, 29, 72, 0.85); color: white; } .btn-rose:hover { background: #e11d48; }
+        .btn { padding: 8px 14px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; text-decoration: none; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-green { background: #059669; color: #ffffff; }
+        .btn-green:hover:not(:disabled) { background: #10b981; }
+        .btn-blue { background: #2563eb; color: #ffffff; }
+        .btn-blue:hover:not(:disabled) { background: #3b82f6; }
+        .btn-amber { background: #d97706; color: #ffffff; }
+        .btn-amber:hover:not(:disabled) { background: #f59e0b; }
+        .btn-red { background: #e11d48; color: #ffffff; }
+        .btn-red:hover:not(:disabled) { background: #f43f5e; }
+        .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+        .btn-dark:hover:not(:disabled) { background: #334155; }
 
-        .btn-google {
-            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-            color: #0f172a;
-            font-weight: 700;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-            border-radius: 10px;
-        }
-        .btn-google:hover {
-            background: #ffffff;
-            border-color: #94a3b8;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-        }
+        .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+        @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 1024px) { .stats-grid { grid-template-columns: repeat(6, 1fr); } }
 
-        .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5); }
-        .grid-6 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
-        @media(min-width: 768px) { .grid-6 { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
-        @media(min-width: 1024px) { .grid-6 { grid-template-columns: repeat(6, 1fr); } }
-
-        input, select { background: #1e293b; border: 1px solid #334155; color: white; padding: 8px 12px; border-radius: 8px; font-size: 13px; width: 100%; outline: none; }
+        label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+        input, select { width: 100%; background: #1e293b; color: #ffffff; border: 1px solid #334155; border-radius: 8px; padding: 8px 11px; font-size: 13px; outline: none; }
         input:focus, select:focus { border-color: #10b981; }
 
-        .logo-box { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #059669, #0284c7); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); border: 1px solid rgba(52, 211, 153, 0.4); }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+        .modal-box { width: 100%; max-width: 460px; background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px; max-height: 90vh; overflow-y: auto; }
 
-        .modal-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .modal-content { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 24px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+        .brand-title { font-size: 28px; font-weight: 900; color: #34d399; margin-bottom: 14px; text-align: center; }
 
-        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-        th { border-bottom: 1px solid #1e293b; padding: 12px; color: #94a3b8; font-weight: 500; }
-        td { border-bottom: 1px solid #0f172a; padding: 8px 12px; }
-        tr:hover { background: #1e293b; }
+        .status-msg { font-size: 12px; padding: 10px 12px; border-radius: 8px; margin-top: 8px; display: none; line-height: 1.45; }
+        .status-error { display: block; background: rgba(225, 29, 72, 0.16); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; }
+        .status-ok { display: block; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.45); color: #6ee7b7; }
 
-        [class*="netlify-badge"],
-        [id*="netlify-badge"],
-        [data-netlify-badge],
-        iframe[src*="netlify"],
-        a[href*="netlify.com"][style*="position: fixed"],
-        a[href*="netlify.com"][style*="bottom"] {
-            display: none !important;
-            visibility: hidden !important;
-            opacity: 0 !important;
-            pointer-events: none !important;
-        }
+        .link-btn { background: none; border: none; color: #60a5fa; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 2px 4px; }
+        .link-btn:hover { color: #93c5fd; }
+
+        .support-mini-btn { padding: 5px 10px; font-size: 11px; color: #34d399; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 9px 10px; border-bottom: 1px solid #1e293b; text-align: left; }
+        th { color: #94a3b8; font-weight: 600; }
     </style>
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 </head>
 <body>
 
-    <datalist id="pairsList"><option value="EURUSD"><option value="GBPUSD"><option value="XAUUSD (Gold)"><option value="USDJPY"><option value="BTCUSD"><option value="USTEC"></datalist>
-    <datalist id="mindsetsList"><option value="Disciplined"><option value="Calm"><option value="FOMO"><option value="Revenge"><option value="Patient"></datalist>
-    <datalist id="setupsList"><option value="FVG Fill"><option value="Order Block"><option value="Breakout"><option value="Support/Resistance"><option value="Liquidity Sweep"></datalist>
+    <datalist id="pairsList">
+        <option value="USTEC">
+        <option value="US100">
+        <option value="US30">
+        <option value="US500">
+        <option value="XAUUSD">
+        <option value="XAGUSD">
+        <option value="EURUSD">
+        <option value="GBPUSD">
+        <option value="USDJPY">
+        <option value="GBPJPY">
+        <option value="EURJPY">
+        <option value="AUDUSD">
+        <option value="USDCAD">
+        <option value="NZDUSD">
+        <option value="BTCUSD">
+        <option value="ETHUSD">
+        <option value="SOLUSD">
+    </datalist>
 
-    <!-- ================= SIMPLE SIGN IN / SIGN UP + GOOGLE AUTH MODAL ================= -->
-    <div id="authModal" class="modal-overlay">
-        <div class="modal-content" style="text-align: center;">
-            <div style="display: flex; gap: 8px; margin-bottom: 18px;">
-                <button type="button" id="tabSignIn" onclick="switchAuthTab('signin')" class="btn btn-emerald" style="flex: 1; padding: 10px;">Sign In</button>
-                <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')" class="btn btn-slate" style="flex: 1; padding: 10px;">Sign Up</button>
+    <datalist id="setupsList">
+        <option value="Breakout">
+        <option value="Support & Resistance">
+        <option value="Trendline Bounce">
+        <option value="Order Block">
+        <option value="Fair Value Gap (FVG)">
+        <option value="Liquidity Sweep">
+        <option value="Market Structure Shift (MSS)">
+        <option value="Pullback / Retest">
+        <option value="Session Range Breakout">
+        <option value="Supply & Demand">
+        <option value="Scalping">
+        <option value="News Momentum">
+    </datalist>
+
+    <datalist id="mindsetsList">
+        <option value="Disciplined">
+        <option value="Calm">
+        <option value="Patient">
+        <option value="Confident">
+        <option value="FOMO">
+        <option value="Revenge">
+        <option value="Anxious">
+    </datalist>
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="modal-backdrop">
+        <div class="modal-box">
+            <h1 class="brand-title">Pro Trading Journal</h1>
+
+            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                <button type="button" id="showSignInBtn" class="btn btn-green" style="flex: 1;">Sign In</button>
+                <button type="button" id="showSignUpBtn" class="btn btn-dark" style="flex: 1;">Sign Up</button>
             </div>
 
-            <!-- SIGN IN FORM (GMAIL ONLY) -->
-            <form id="signInForm" onsubmit="handleSignIn(event)" style="display: flex; flex-direction: column; gap: 12px; text-align: left;">
+            <!-- SIGN IN FORM -->
+            <form id="signInForm" style="display: flex; flex-direction: column; gap: 12px;">
                 <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Gmail</label>
-                    <input type="email" id="signInEmail" required pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$" title="Please enter a valid @gmail.com address" placeholder="name@gmail.com">
+                    <label for="signInEmail">Gmail Address</label>
+                    <input type="email" id="signInEmail" required placeholder="trader@gmail.com">
                 </div>
                 <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Password</label>
-                    <input type="password" id="signInPassword" required placeholder="••••••••">
+                    <label for="signInPassword">Password</label>
+                    <input type="password" id="signInPassword" required placeholder="Enter password">
                 </div>
-                <button type="submit" class="btn btn-emerald" style="padding: 10px; font-size: 14px; margin-top: 6px;">Sign In</button>
-                <button type="button" onclick="handleForgotPassword()" style="background: none; border: none; color: #60a5fa; font-size: 12px; cursor: pointer; margin-top: 4px; text-decoration: underline; text-align: center;">
-                    Forgot Password?
-                </button>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <button type="button" id="forgotPasswordBtn" class="link-btn">Forgot Password?</button>
+                    <button type="button" id="authSupportBtnIn" class="btn btn-dark support-mini-btn">Support</button>
+                </div>
+                <button type="submit" id="signInSubmitBtn" class="btn btn-green" style="width: 100%; padding: 11px;">Sign In</button>
+                <button type="button" id="demoFromSignInBtn" class="btn btn-amber" style="width: 100%; padding: 11px;">Demo</button>
             </form>
 
-            <!-- SIGN UP FORM (GMAIL ONLY, NO NAME FIELD) -->
-            <form id="signUpForm" onsubmit="handleSignUp(event)" class="hidden" style="display: flex; flex-direction: column; gap: 12px; text-align: left;">
+            <!-- SIGN UP FORM -->
+            <form id="signUpForm" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
                 <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Gmail</label>
-                    <input type="email" id="signUpEmail" required pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$" title="Please enter a valid @gmail.com address" placeholder="name@gmail.com">
+                    <label for="signUpEmail">Gmail Address</label>
+                    <input type="email" id="signUpEmail" required placeholder="trader@gmail.com">
                 </div>
                 <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Password</label>
-                    <input type="password" id="signUpPassword" minlength="6" required placeholder="••••••••">
+                    <label for="signUpPassword">Password (min 6 chars)</label>
+                    <input type="password" id="signUpPassword" minlength="6" required placeholder="Create password">
                 </div>
-                <button type="submit" class="btn btn-blue" style="padding: 10px; font-size: 14px; margin-top: 6px;">Sign Up</button>
+                <div style="display: flex; justify-content: flex-end; align-items: center;">
+                    <button type="button" id="authSupportBtnUp" class="btn btn-dark support-mini-btn">Support</button>
+                </div>
+                <button type="submit" id="signUpSubmitBtn" class="btn btn-blue" style="width: 100%; padding: 11px;">Sign Up</button>
+                <button type="button" id="demoFromSignUpBtn" class="btn btn-amber" style="width: 100%; padding: 11px;">Demo</button>
             </form>
 
-            <!-- GOOGLE SIGN IN / SIGN UP -->
-            <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #1e293b;">
-                <button type="button" onclick="handleGoogleAuth()" class="btn btn-google" style="width: 100%; padding: 11px 14px; font-size: 13px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
-                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.11C3.23 21.3 7.28 24 12 24z"/>
-                        <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.26C.46 8.2 0 10.04 0 12s.46 3.8 1.26 5.39l4.02-3.11z"/>
-                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.23 2.7 1.26 6.61l4.02 3.11c.95-2.85 3.6-4.97 6.72-4.97z"/>
-                    </svg>
-                    <span>Continue with Google</span>
-                </button>
-            </div>
+            <div id="authStatusBox" class="status-msg"></div>
         </div>
     </div>
 
-    <!-- ================= RESET PASSWORD MODAL ================= -->
-    <div id="resetPasswordModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 380px; text-align: left;">
-            <h3 style="color: #34d399; font-size: 18px; margin-bottom: 12px;">🔑 Set New Password</h3>
-            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Enter and confirm your new password to complete recovery.</p>
-            <form onsubmit="handleUpdatePassword(event)" style="display: flex; flex-direction: column; gap: 12px;">
-                <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">New Password</label>
-                    <input type="password" id="newRecoveryPassword" minlength="6" required placeholder="At least 6 characters">
-                </div>
-                <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Confirm Password</label>
-                    <input type="password" id="confirmRecoveryPassword" minlength="6" required placeholder="Re-enter new password">
-                </div>
-                <button type="submit" class="btn btn-emerald" style="padding: 10px; font-size: 13px; margin-top: 6px;">Update Password</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ================= REFERRAL MODAL ================= -->
-    <div id="referModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                <h3 style="color: #34d399; font-size: 18px;">🔗 Referral</h3>
-                <button onclick="closeReferModal()" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <div style="background: #1e293b; padding: 12px; border-radius: 12px; border: 1px solid #334155;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span style="font-size: 12px; font-weight: bold; color: #34d399;">Exness Referral</span>
-                        <div style="display: flex; gap: 6px;">
-                            <button onclick="copyToClipboard(REFERRAL_CONFIG.link1)" class="btn btn-slate" style="padding: 4px 8px; font-size: 11px;">Copy</button>
-                            <a id="refLink1Anchor" href="https://one.exnessonelink.com/a/iktrylgkv0" target="_blank" class="btn btn-emerald" style="padding: 4px 10px; font-size: 11px;">Open</a>
-                        </div>
-                    </div>
-                    <p style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Code: <b id="refCode1Text" style="color: #6ee7b7; font-family: monospace;">iktrylgkv0</b></p>
-                    <p id="refLink1Text" style="font-size: 11px; color: #cbd5e1; word-break: break-all; font-family: monospace;">https://one.exnessonelink.com/a/iktrylgkv0</p>
-                </div>
-
-                <div style="background: #1e293b; padding: 12px; border-radius: 12px; border: 1px solid #334155;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span style="font-size: 12px; font-weight: bold; color: #60a5fa;">The5ers Referral</span>
-                        <div style="display: flex; gap: 6px;">
-                            <button onclick="copyToClipboard(REFERRAL_CONFIG.link2)" class="btn btn-slate" style="padding: 4px 8px; font-size: 11px;">Copy</button>
-                            <a id="refLink2Anchor" href="https://www.the5ers.com/?afmc=1gt1" target="_blank" class="btn btn-blue" style="padding: 4px 10px; font-size: 11px;">Open</a>
-                        </div>
-                    </div>
-                    <p style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Code: <b id="refCode2Text" style="color: #93c5fd; font-family: monospace;">1gt1</b></p>
-                    <p id="refLink2Text" style="font-size: 11px; color: #cbd5e1; word-break: break-all; font-family: monospace;">https://www.the5ers.com/?afmc=1gt1</p>
-                </div>
-            </div>
-
-            <button onclick="closeReferModal()" class="btn btn-slate" style="width: 100%; margin-top: 16px;">Close</button>
-        </div>
-    </div>
-
-    <!-- ================= WITHDRAW MODAL ================= -->
-    <div id="withdrawModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 400px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                <h3 style="color: #fbbf24; font-size: 18px;">💸 Withdraw Funds</h3>
-                <button onclick="closeWithdrawModal()" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Withdraw Date</label>
-                    <input type="date" id="withdrawDateInput">
-                </div>
-                <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Withdraw Amount</label>
-                    <input type="number" step="any" min="0.01" id="withdrawAmountInput" placeholder="e.g. 250">
-                </div>
-                <div>
-                    <label style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: block;">Note (Optional)</label>
-                    <input type="text" id="withdrawNoteInput" placeholder="e.g. Payout / Bank Withdraw">
-                </div>
-                <div style="display: flex; gap: 8px; margin-top: 8px;">
-                    <button onclick="closeWithdrawModal()" class="btn btn-slate" style="flex: 1;">Cancel</button>
-                    <button onclick="confirmWithdraw()" class="btn btn-rose" style="flex: 1;">Confirm Withdraw</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= DONATE MODAL ================= -->
-    <div id="donateModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 520px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-                <h3 style="color: #f59e0b; font-size: 18px;">💖 Support & Donate Developer</h3>
-                <button onclick="closeDonateModal()" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
-            </div>
-            <div style="background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); padding: 12px; border-radius: 12px; margin-bottom: 12px;">
-                <p style="font-size: 11px; color: #cbd5e1; font-style: italic;">"Your small donation inspires me to build more advanced features for this trading journal."</p>
-                <p style="font-size: 10px; font-weight: bold; color: #f59e0b; text-align: right; margin-top: 6px;">— Tanvir Khan</p>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto;">
-                <div style="background: #1e293b; padding: 10px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
-                    <div><span style="font-size: 10px; color: #34d399; font-weight: bold; text-transform: uppercase;">Payoneer</span><p style="font-size: 12px; color: white;">ID: <b style="font-family: monospace; color: #6ee7b7;">108035835</b></p></div>
-                    <button onclick="copyToClipboard('108035835')" class="btn btn-slate" style="padding: 4px 8px; font-size: 11px;">Copy</button>
-                </div>
-                <div style="background: #1e293b; padding: 10px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
-                    <div><span style="font-size: 10px; color: #34d399; font-weight: bold; text-transform: uppercase;">Perfect Money</span><p style="font-size: 12px; color: white;">Account: <b style="font-family: monospace; color: #6ee7b7;">U183275</b></p></div>
-                    <button onclick="copyToClipboard('U183275')" class="btn btn-slate" style="padding: 4px 8px; font-size: 11px;">Copy</button>
-                </div>
-                <div style="background: #1e293b; padding: 10px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
-                    <div><span style="font-size: 10px; color: #34d399; font-weight: bold; text-transform: uppercase;">Skrill</span><p style="font-size: 12px; color: white;">ID: <b style="font-family: monospace; color: #6ee7b7;">407390136</b></p></div>
-                    <button onclick="copyToClipboard('407390136')" class="btn btn-slate" style="padding: 4px 8px; font-size: 11px;">Copy</button>
-                </div>
-                <div style="background: #1e293b; padding: 10px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
-                    <div><span style="font-size: 10px; color: #f59e0b; font-weight: bold; text-transform: uppercase;">Binance Pay</span><p style="font-size: 12px; color: white;">ID: <b style="font-family: monospace; color: #fcd34d;">55617580</b></p></div>
-                    <button onclick="copyToClipboard('55617580')" class="btn btn-slate" style="padding: 4px 8px; font-size: 11px;">Copy</button>
-                </div>
-                <div style="background: #1e293b; padding: 10px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
-                    <div><span style="font-size: 10px; color: #60a5fa; font-weight: bold; text-transform: uppercase;">MEXC Global</span><p style="font-size: 12px; color: white;">UID: <b style="font-family: monospace; color: #93c5fd;">88565978</b></p></div>
-                    <button onclick="copyToClipboard('88565978')" class="btn btn-slate" style="padding: 4px 8px; font-size: 11px;">Copy</button>
-                </div>
-                <div style="background: #1e293b; padding: 10px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
-                    <div><span style="font-size: 10px; color: #2dd4bf; font-weight: bold; text-transform: uppercase;">KuCoin</span><p style="font-size: 12px; color: white;">UID: <b style="font-family: monospace; color: #99f6e4;">205239770</b></p></div>
-                    <button onclick="copyToClipboard('205239770')" class="btn btn-slate" style="padding: 4px 8px; font-size: 11px;">Copy</button>
-                </div>
-            </div>
-            <button onclick="closeDonateModal()" class="btn btn-slate" style="width: 100%; margin-top: 16px;">Close</button>
-        </div>
-    </div>
-
-    <!-- ================= RISK CALCULATOR MODAL ================= -->
-    <div id="calculatorModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
-                <h3 style="color: #34d399; font-size: 18px;">🧮 Simple Risk Calculator</h3>
-                <button onclick="closeCalculatorModal()" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-                    <div><label style="font-size: 11px; color: #94a3b8;">Balance ($)</label><input type="number" id="calcBalance" value="1000" oninput="calculateLotSize()"></div>
-                    <div><label style="font-size: 11px; color: #94a3b8;">Risk (%)</label><input type="number" id="calcRiskPercent" value="1" step="0.5" oninput="calculateLotSize()"></div>
-                    <div><label style="font-size: 11px; color: #94a3b8;">SL (Pips)</label><input type="number" id="calcStopLoss" value="20" oninput="calculateLotSize()"></div>
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;">
-                    <div style="background: #1e293b; padding: 12px; border-radius: 12px; text-align: center;">
-                        <span style="font-size: 10px; color: #94a3b8; text-transform: uppercase;">Risk Amount</span>
-                        <p id="resRiskAmount" style="font-size: 16px; font-weight: bold; color: #f43f5e; margin-top: 4px;">$10.00</p>
-                    </div>
-                    <div style="background: #1e293b; padding: 12px; border-radius: 12px; text-align: center;">
-                        <span style="font-size: 10px; color: #94a3b8; text-transform: uppercase;">Lot Size</span>
-                        <p id="resLotSize" style="font-size: 16px; font-weight: bold; color: #34d399; margin-top: 4px;">0.05 Lots</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= LIVE SUPPORT MODAL ================= -->
-    <div id="supportModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-                <h3 style="color: #34d399; font-size: 18px;">🎧 Live Support</h3>
-                <button onclick="closeSupportModal()" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
-            </div>
-            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 16px;">Contact Tanvir directly for support.</p>
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-                <a href="https://wa.me/8801641662353" target="_blank" style="background: #1e293b; padding: 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; text-decoration: none;">
-                    <span style="font-size: 24px;">💬</span>
-                    <div><p style="font-size: 13px; font-weight: bold; color: #34d399;">WhatsApp Chat</p><p style="font-size: 11px; color: #94a3b8;">+880 1641-662353</p></div>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= UNIVERSAL ALERT MODAL ================= -->
-    <div id="customAlertModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 360px; text-align: center;">
-            <div id="alertIcon" style="width: 48px; height: 48px; border-radius: 50%; background: rgba(52,211,153,0.1); color: #34d399; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; font-size: 20px;">ℹ️</div>
-            <h3 id="alertTitle" style="font-size: 16px; font-weight: bold; margin-bottom: 4px;">Notice</h3>
-            <p id="alertMessage" style="font-size: 12px; color: #94a3b8; margin-bottom: 20px;">Message...</p>
-            <div id="alertButtons" style="display: flex; gap: 8px;">
-                <button onclick="closeAlertModal()" class="btn btn-emerald" style="width: 100%;">OK</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= ADD ACCOUNT MODAL ================= -->
-    <div id="addAccountModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 380px;">
-            <h3 style="color: #34d399; font-size: 16px; margin-bottom: 16px;">Create New Account</h3>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <div><label style="font-size: 11px; color: #94a3b8;">Account Name</label><input type="text" id="newAccNameInput" placeholder="e.g. Prop Challenge"></div>
-                <div><label style="font-size: 11px; color: #94a3b8;">Account Capital ($)</label><input type="number" id="newAccCapitalInput" value="5000"></div>
-                <div style="display: flex; gap: 8px; margin-top: 8px;">
-                    <button onclick="closeAddAccountModal()" class="btn btn-slate" style="flex: 1;">Cancel</button>
-                    <button onclick="confirmAddAccount()" class="btn btn-emerald" style="flex: 1;">Create</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= RENAME ACCOUNT MODAL ================= -->
-    <div id="renameAccountModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 380px;">
-            <h3 style="color: #f59e0b; font-size: 16px; margin-bottom: 16px;">Rename Account</h3>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <div><label style="font-size: 11px; color: #94a3b8;">New Name</label><input type="text" id="renameAccInput"></div>
-                <div style="display: flex; gap: 8px; margin-top: 8px;">
-                    <button onclick="closeRenameModal()" class="btn btn-slate" style="flex: 1;">Cancel</button>
-                    <button onclick="confirmRenameAccount()" class="btn btn-amber" style="flex: 1;">Update</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= ADD TRADE MODAL ================= -->
-    <div id="addTradeModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 500px;">
-            <h3 style="color: #34d399; font-size: 18px; margin-bottom: 16px;">Add New Trade Entry</h3>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                <div><label style="font-size: 11px; color: #94a3b8;">Date</label><input type="date" id="tradeDateInput"></div>
-                <div><label style="font-size: 11px; color: #94a3b8;">Session</label><select id="tradeSessionInput"><option>London</option><option>New York</option><option>Tokyo</option><option>Sydney</option></select></div>
-                <div><label style="font-size: 11px; color: #94a3b8;">Currency Pair</label><input type="text" list="pairsList" id="tradePairInput" placeholder="e.g. EURUSD"></div>
-                <div><label style="font-size: 11px; color: #94a3b8;">Type</label><select id="tradeTypeInput"><option>BUY</option><option>SELL</option></select></div>
-                <div><label style="font-size: 11px; color: #94a3b8;">Net P&L ($)</label><input type="number" step="any" id="tradePnlInput" placeholder="0.00"></div>
-                <div><label style="font-size: 11px; color: #94a3b8;">Mindset</label><input type="text" list="mindsetsList" id="tradeMindsetInput" placeholder="e.g. Calm"></div>
-                <div style="grid-column: span 2;"><label style="font-size: 11px; color: #94a3b8;">Setup / Strategy</label><input type="text" list="setupsList" id="tradeSetupInput" placeholder="e.g. Order Block"></div>
-            </div>
-            <div style="display: flex; gap: 8px; margin-top: 20px;">
-                <button onclick="closeAddTradeModal()" class="btn btn-slate" style="flex: 1;">Cancel</button>
-                <button onclick="saveNewTrade()" class="btn btn-emerald" style="flex: 1;">Save Trade</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= MAIN APPLICATION DASHBOARD ================= -->
-    <div id="mainApp" class="max-w-7xl" style="opacity: 0.2; pointer-events: none; transition: 0.5s;">
-
-        <div class="card" style="margin-bottom: 24px; background: linear-gradient(to right, rgba(6,78,59,0.4), #0f172a); display: flex; align-items: center; gap: 12px;">
-            <div style="font-size: 24px;">💡</div>
-            <div>
-                <span style="font-size: 10px; font-weight: bold; color: #34d399; text-transform: uppercase; letter-spacing: 1px;">Daily Trading Wisdom</span>
-                <p id="dailyMotivationText" style="font-size: 13px; color: #e2e8f0; font-style: italic;">"Plan your trade, and trade your plan. Consistency is built on discipline."</p>
-            </div>
-        </div>
-
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px;">
-            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                <button onclick="openReferModal()" class="btn btn-slate" style="color: #34d399;">🔗 Referral</button>
-                <button onclick="openCalculatorModal()" class="btn btn-slate" style="color: #34d399;">🧮 Risk Calculator</button>
-                <button onclick="openSupportModal()" class="btn btn-slate" style="color: #60a5fa;">🎧 Live Support</button>
-                <button onclick="openDonateModal()" class="btn btn-amber">💖 Donate</button>
-                <button onclick="handleSignOut()" class="btn btn-rose">Sign Out</button>
-            </div>
-
-            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                <button onclick="openWithdrawModal()" class="btn btn-rose" style="padding: 12px 18px; font-size: 14px; font-weight: 800; border-radius: 12px;">💸 WITHDRAW</button>
-                <button onclick="openAddTradeModal()" class="btn btn-emerald" style="padding: 12px 24px; font-size: 15px; font-weight: 800; border-radius: 12px;">+ ADD NEW TRADE</button>
-            </div>
-        </div>
-
-        <header class="card" style="margin-bottom: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <div class="logo-box">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
-                        <polyline points="16 7 22 7 22 13"></polyline>
-                    </svg>
-                </div>
-                <div>
-                    <h1 style="font-size: 20px; font-weight: 800; color: #34d399; letter-spacing: 1px;">PRO TRADING JOURNAL</h1>
-                    <p id="headerUserLabel" style="font-size: 11px; color: #94a3b8;">Trading Dashboard</p>
-                </div>
-            </div>
-
-            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-                <div style="min-width: 120px;">
-                    <label style="font-size: 10px; color: #94a3b8; display: block; margin-bottom: 2px;">Account</label>
-                    <select id="accountSelect" onchange="switchAccount()" style="color: #34d399; font-weight: bold;"><option value="">No Account</option></select>
-                </div>
-
-                <div style="min-width: 100px;">
-                    <label style="font-size: 10px; color: #94a3b8; display: block; margin-bottom: 2px;">Actions</label>
-                    <select id="accountActionSelect" onchange="handleAccountAction(this)" style="color: #f59e0b;">
-                        <option value="" disabled selected>⚙️ Manage</option>
-                        <option value="rename">✏️ Rename</option>
-                        <option value="delete">🗑️ Delete</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label style="font-size: 10px; color: #94a3b8; display: block; margin-bottom: 2px;"> </label>
-                    <button onclick="openAddAccountModal()" class="btn btn-blue">+ New Acc</button>
-                </div>
-
-                <div>
-                    <label style="font-size: 10px; color: #94a3b8; display: block; margin-bottom: 2px;">Month</label>
-                    <select id="monthFilter" onchange="filterTradesByMonth()">
-                        <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label style="font-size: 10px; color: #94a3b8; display: block; margin-bottom: 2px;">Year</label>
-                    <select id="yearFilter" onchange="filterTradesByMonth()"></select>
-                </div>
-
-                <div style="background: rgba(6,78,59,0.4); border: 1px solid rgba(52,211,153,0.3); padding: 4px 10px; border-radius: 8px; text-align: center;">
-                    <span style="font-size: 9px; color: #34d399; text-transform: uppercase; font-weight: bold;">Current Balance</span>
-                    <p id="currentBalanceDisplay" style="font-size: 14px; font-weight: 800; color: #6ee7b7;">$1,000.00</p>
-                </div>
-
-                <div style="background: #1e293b; padding: 4px 10px; border-radius: 8px; text-align: center;">
-                    <span style="font-size: 9px; color: #94a3b8; text-transform: uppercase;">Today's P&L</span>
-                    <p id="todaysPnlDisplay" style="font-size: 14px; font-weight: 800; color: #34d399;">$0.00</p>
-                </div>
-
-                <div>
-                    <label style="font-size: 10px; color: #94a3b8; display: block; margin-bottom: 2px;">Curr</label>
-                    <select id="currencySelect" onchange="updateDashboard()">
-                        <option value="$">$</option><option value="€">€</option><option value="£">£</option><option value="SR">SR</option><option value="₹">₹</option>
-                    </select>
-                </div>
-            </div>
-        </header>
-
-        <main class="grid-6">
-            <div class="card"><h3 style="font-size: 11px; color: #94a3b8;">Win Rate</h3><p id="winRateDisplay" style="font-size: 20px; font-weight: bold; color: #34d399; margin-top: 4px;">0%</p></div>
-            <div class="card"><h3 style="font-size: 11px; color: #94a3b8;">Net P&L</h3><p id="totalPnlDisplay" style="font-size: 20px; font-weight: bold; color: white; margin-top: 4px;">$0.00</p></div>
-            <div class="card"><h3 style="font-size: 11px; color: #94a3b8;">Largest Win</h3><p id="largestWinDisplay" style="font-size: 20px; font-weight: bold; color: #10b981; margin-top: 4px;">$0.00</p></div>
-            <div class="card"><h3 style="font-size: 11px; color: #94a3b8;">Largest Loss</h3><p id="largestLossDisplay" style="font-size: 20px; font-weight: bold; color: #f43f5e; margin-top: 4px;">$0.00</p></div>
-            <div class="card"><h3 style="font-size: 11px; color: #94a3b8;">Total Trades</h3><p id="totalTradesDisplay" style="font-size: 20px; font-weight: bold; color: #60a5fa; margin-top: 4px;">0</p></div>
-            <div class="card"><h3 style="font-size: 11px; color: #94a3b8;">Profit Factor</h3><p id="profitFactorDisplay" style="font-size: 20px; font-weight: bold; color: #c084fc; margin-top: 4px;">0.0</p></div>
-        </main>
-
-        <section id="chartSection" class="card" style="margin-bottom: 24px;">
+    <!-- FORGOT PASSWORD MODAL -->
+    <div id="forgotModal" class="modal-backdrop hidden">
+        <div class="modal-box">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                <h3 id="chartTitle" style="font-size: 15px; font-weight: 600;">Equity Curve (By Trade Dates)</h3>
-                <button onclick="toggleChartFullscreen()" id="fullscreenBtn" class="btn btn-slate">🖎 Fullscreen</button>
+                <h2 style="font-size: 18px; color: #60a5fa;">Forgot Password</h2>
+                <button type="button" id="closeForgotModalBtn" class="btn btn-dark" style="padding: 4px 10px;">X</button>
             </div>
-            <div id="chartContainer" style="height: 320px; position: relative;"><canvas id="equityChart"></canvas></div>
-        </section>
+            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px; line-height: 1.45;">
+                Enter your Gmail address to receive a password reset link. If the email does not arrive, please try a new Gmail or use the Support button next to the login button to contact us.
+            </p>
+            <form id="forgotForm" style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label for="forgotEmail">Gmail Address</label>
+                    <input type="email" id="forgotEmail" required placeholder="trader@gmail.com">
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 4px;">
+                    <button type="button" id="cancelForgotBtn" class="btn btn-dark" style="flex: 1;">Cancel</button>
+                    <button type="submit" id="forgotSubmitBtn" class="btn btn-blue" style="flex: 1;">Send Reset Link</button>
+                </div>
+            </form>
+            <div id="forgotStatusBox" class="status-msg"></div>
+        </div>
+    </div>
 
-        <section class="card">
-            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px;">
-                <h3 id="tableTitle" style="font-size: 15px; font-weight: 600;">Trade Log</h3>
+    <!-- QUICK CONTACT / SUPPORT MODAL -->
+    <div id="quickSupportModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h2 style="font-size: 18px; color: #34d399;">Support</h2>
+                <button type="button" id="closeQuickSupportBtn" class="btn btn-dark" style="padding: 4px 10px;">X</button>
+            </div>
+            <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.5;">
+                If you have any issue with login, sign up, or verification, please try a new Gmail or contact our support team.
+            </p>
+            <button type="button" id="doneQuickSupportBtn" class="btn btn-green" style="width: 100%;">Close</button>
+        </div>
+    </div>
 
-                <div style="display: flex; gap: 8px;">
-                    <button onclick="openWithdrawModal()" class="btn btn-rose">💸 Withdraw</button>
-                    <button onclick="openAddTradeModal()" class="btn btn-emerald">+ Add Trade</button>
-                    <button onclick="clearCurrentMonthData()" class="btn btn-rose">Clear Month Data</button>
-                    <button id="undoBtn" onclick="undoClearMonthData()" class="btn btn-blue hidden">↩ Undo</button>
+    <!-- DEMO SETUP MODAL -->
+    <div id="demoModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h2 style="font-size: 18px; color: #fbbf24;">Demo Session Setup</h2>
+                <button type="button" id="closeDemoModalBtn" class="btn btn-dark" style="padding: 4px 10px;">X</button>
+            </div>
+            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 14px;">
+                Full trading dashboard, charts, setups, pairs, and tools are enabled. Each visitor gets a separate session, each new day starts fresh, and clicking Exit clears everything.
+            </p>
+            <form id="demoForm" style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label for="demoNameInput">Your Name</label>
+                    <input type="text" id="demoNameInput" required maxlength="40" placeholder="Enter your name">
+                </div>
+                <div>
+                    <label for="demoBalanceInput">Starting Balance ($)</label>
+                    <input type="number" id="demoBalanceInput" min="1" step="any" value="1000" required>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 6px;">
+                    <button type="button" id="cancelDemoBtn" class="btn btn-dark" style="flex: 1;">Cancel</button>
+                    <button type="submit" class="btn btn-amber" style="flex: 1;">Start Demo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD TRADE MODAL -->
+    <div id="tradeModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h2 style="font-size: 18px; color: #34d399;">Add Trade</h2>
+                <button type="button" id="closeTradeModalBtn" class="btn btn-dark" style="padding: 4px 10px;">X</button>
+            </div>
+            <form id="tradeForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <label for="tradeDate">Date</label>
+                    <input type="date" id="tradeDate" required>
+                </div>
+                <div>
+                    <label for="tradeSession">Session</label>
+                    <select id="tradeSession">
+                        <option value="New York">New York</option>
+                        <option value="London">London</option>
+                        <option value="Asian">Asian</option>
+                        <option value="Tokyo">Tokyo</option>
+                        <option value="Sydney">Sydney</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="tradePair">Pair</label>
+                    <input type="text" id="tradePair" list="pairsList" required placeholder="USTEC / XAUUSD / EURUSD">
+                </div>
+                <div>
+                    <label for="tradeSide">Direction</label>
+                    <select id="tradeSide">
+                        <option value="BUY">BUY</option>
+                        <option value="SELL">SELL</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="tradePnl">Net P&L ($)</label>
+                    <input type="number" id="tradePnl" step="any" required placeholder="150">
+                </div>
+                <div>
+                    <label for="tradeMindset">Mindset</label>
+                    <input type="text" id="tradeMindset" list="mindsetsList" placeholder="Disciplined">
+                </div>
+                <div style="grid-column: span 2;">
+                    <label for="tradeSetup">Strategy / Setup</label>
+                    <input type="text" id="tradeSetup" list="setupsList" placeholder="Breakout / Order Block / Fair Value Gap (FVG)">
+                </div>
+                <div style="grid-column: span 2; display: flex; gap: 8px; margin-top: 6px;">
+                    <button type="button" id="cancelTradeBtn" class="btn btn-dark" style="flex: 1;">Cancel</button>
+                    <button type="submit" class="btn btn-green" style="flex: 1;">Save Trade</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- WITHDRAW MODAL -->
+    <div id="withdrawModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h2 style="font-size: 18px; color: #fbbf24;">Withdraw Funds</h2>
+                <button type="button" id="closeWithdrawModalBtn" class="btn btn-dark" style="padding: 4px 10px;">X</button>
+            </div>
+            <form id="withdrawForm" style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label for="withdrawDate">Date</label>
+                    <input type="date" id="withdrawDate" required>
+                </div>
+                <div>
+                    <label for="withdrawAmount">Amount ($)</label>
+                    <input type="number" id="withdrawAmount" min="0.01" step="any" required placeholder="250">
+                </div>
+                <div>
+                    <label for="withdrawNote">Note</label>
+                    <input type="text" id="withdrawNote" placeholder="Payout / Transfer">
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 6px;">
+                    <button type="button" id="cancelWithdrawBtn" class="btn btn-dark" style="flex: 1;">Cancel</button>
+                    <button type="submit" class="btn btn-red" style="flex: 1;">Confirm Withdraw</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RISK CALCULATOR MODAL -->
+    <div id="calcModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h2 style="font-size: 18px; color: #34d399;">Risk & Position Calculator</h2>
+                <button type="button" id="closeCalcModalBtn" class="btn btn-dark" style="padding: 4px 10px;">X</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;">
+                <div>
+                    <label for="calcBal">Balance ($)</label>
+                    <input type="number" id="calcBal" value="1000">
+                </div>
+                <div>
+                    <label for="calcRisk">Risk (%)</label>
+                    <input type="number" id="calcRisk" value="1" step="0.25">
+                </div>
+                <div>
+                    <label for="calcSl">Stop Loss (Pips/Pts)</label>
+                    <input type="number" id="calcSl" value="20">
                 </div>
             </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="card" style="margin-bottom: 0; text-align: center;">
+                    <div style="font-size: 11px; color: #94a3b8;">Risk Amount</div>
+                    <div id="calcRiskOut" style="font-size: 18px; font-weight: 700; color: #f43f5e; margin-top: 4px;">$10.00</div>
+                </div>
+                <div class="card" style="margin-bottom: 0; text-align: center;">
+                    <div style="font-size: 11px; color: #94a3b8;">Suggested Lot</div>
+                    <div id="calcLotOut" style="font-size: 18px; font-weight: 700; color: #34d399; margin-top: 4px;">0.05 Lots</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- REFERRAL & SUPPORT MODAL -->
+    <div id="toolsModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h2 style="font-size: 18px; color: #34d399;">Referrals & Support</h2>
+                <button type="button" id="closeToolsModalBtn" class="btn btn-dark" style="padding: 4px 10px;">X</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="card" style="margin-bottom: 0;">
+                    <div style="font-size: 13px; font-weight: 700; color: #34d399; margin-bottom: 4px;">The5ers Partner Link</div>
+                    <div style="font-size: 12px; color: #cbd5e1; margin-bottom: 8px; word-break: break-all;">https://www.the5ers.com/?afmc=1gt1</div>
+                    <a href="https://www.the5ers.com/?afmc=1gt1" target="_blank" class="btn btn-green">Open The5ers</a>
+                </div>
+                <div class="card" style="margin-bottom: 0;">
+                    <div style="font-size: 13px; font-weight: 700; color: #60a5fa; margin-bottom: 4px;">Exness Partner Link</div>
+                    <div style="font-size: 12px; color: #cbd5e1; margin-bottom: 8px; word-break: break-all;">https://one.exnessonelink.com/a/iktrylgkv0</div>
+                    <a href="https://one.exnessonelink.com/a/iktrylgkv0" target="_blank" class="btn btn-blue">Open Exness</a>
+                </div>
+                <div class="card" style="margin-bottom: 0;">
+                    <div style="font-size: 13px; font-weight: 700; color: #fbbf24; margin-bottom: 4px;">Support</div>
+                    <div style="font-size: 12px; color: #cbd5e1;">Please use the Support button next to the login button to contact us.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="dashboard" class="container hidden">
+        <div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+            <div>
+                <h1 style="font-size: 22px; font-weight: 800; color: #34d399;">Pro Trading Journal</h1>
+                <p id="sessionLabel" style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Ready</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button type="button" id="openCalcBtn" class="btn btn-dark">Risk Calculator</button>
+                <button type="button" id="openToolsBtn" class="btn btn-dark">Referrals & Support</button>
+                <button type="button" id="openWithdrawBtn" class="btn btn-amber">Withdraw</button>
+                <button type="button" id="openTradeBtn" class="btn btn-green">+ Add Trade</button>
+                <button type="button" id="exitBtn" class="btn btn-red">Exit</button>
+            </div>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="card" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: end;">
+            <div style="min-width: 150px;">
+                <label for="filterPair">Filter Pair</label>
+                <input type="text" id="filterPair" list="pairsList" placeholder="All Pairs">
+            </div>
+            <div style="min-width: 170px;">
+                <label for="filterSetup">Filter Strategy</label>
+                <input type="text" id="filterSetup" list="setupsList" placeholder="All Strategies">
+            </div>
+            <div style="min-width: 140px;">
+                <label for="filterSession">Filter Session</label>
+                <select id="filterSession">
+                    <option value="">All Sessions</option>
+                    <option value="New York">New York</option>
+                    <option value="London">London</option>
+                    <option value="Asian">Asian</option>
+                    <option value="Tokyo">Tokyo</option>
+                    <option value="Sydney">Sydney</option>
+                    <option value="Withdraw">Withdraw</option>
+                </select>
+            </div>
+            <button type="button" id="resetFiltersBtn" class="btn btn-dark">Reset Filters</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="card" style="margin-bottom: 0;">
+                <div style="font-size: 11px; color: #94a3b8;">Starting Balance</div>
+                <div id="statStart" style="font-size: 18px; font-weight: 700; margin-top: 4px;">$0.00</div>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <div style="font-size: 11px; color: #94a3b8;">Current Balance</div>
+                <div id="statBalance" style="font-size: 18px; font-weight: 700; color: #34d399; margin-top: 4px;">$0.00</div>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <div style="font-size: 11px; color: #94a3b8;">Today's P&L</div>
+                <div id="statToday" style="font-size: 18px; font-weight: 700; margin-top: 4px;">$0.00</div>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <div style="font-size: 11px; color: #94a3b8;">Win Rate</div>
+                <div id="statWinRate" style="font-size: 18px; font-weight: 700; color: #60a5fa; margin-top: 4px;">0.0%</div>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <div style="font-size: 11px; color: #94a3b8;">Total Trades</div>
+                <div id="statCount" style="font-size: 18px; font-weight: 700; margin-top: 4px;">0</div>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <div style="font-size: 11px; color: #94a3b8;">Profit Factor</div>
+                <div id="statPf" style="font-size: 18px; font-weight: 700; color: #c084fc; margin-top: 4px;">0.00</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="font-size: 16px; margin-bottom: 12px;">Equity Curve</h2>
+            <div style="height: 300px; position: relative;">
+                <canvas id="equityCanvas"></canvas>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+            <h2 style="font-size: 16px; margin-bottom: 12px;">Trade History</h2>
             <div style="overflow-x: auto;">
                 <table>
                     <thead>
                         <tr>
-                            <th>Date (DD/MM/YYYY)</th><th>Session</th><th>Pair</th><th>Type</th><th>P&L</th><th>Mindset</th><th>Setup</th><th>Action</th>
+                            <th>Date</th>
+                            <th>Session</th>
+                            <th>Pair</th>
+                            <th>Side</th>
+                            <th>P&L</th>
+                            <th>Mindset</th>
+                            <th>Strategy</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
-                    <tbody id="tradeTableBody"></tbody>
+                    <tbody id="tradesBody"></tbody>
                 </table>
             </div>
-        </section>
+        </div>
     </div>
 
     <script>
         const SUPABASE_URL = "https://ufrtcffrmbcgtpnzkjkl.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable__dSiFh-P6XZ66OBPxwyi5w_CYdtkAhj";
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const SUPPORT_INSTRUCTION = "Please use the Support button next to the login button to contact us.";
+        const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-        const REFERRAL_CONFIG = {
-            code1: "iktrylgkv0",
-            link1: "https://one.exnessonelink.com/a/iktrylgkv0",
-            code2: "1gt1",
-            link2: "https://www.the5ers.com/?afmc=1gt1"
+        const DEMO_KEY_PREFIX = "ptj_demo_v6_";
+        let state = {
+            mode: null,
+            user: null,
+            demoSession: null,
+            startingBalance: 1000,
+            trades: []
         };
+        let chartInstance = null;
 
-        let equityChart;
-        let currentUser = null;
-        let accountsMap = {};
-        let lastDeletedMonthData = null;
-        let isRecoveryMode = false;
-
-        const motivationQuotes = [
-            "Trade what you see, not what you think. Risk management always comes first.",
-            "Plan your trade, and trade your plan. Consistency is built on discipline.",
-            "The market doesn't care about your emotions. Protect your capital at all costs.",
-            "A good trader waits patiently for the best setup; a bad trader rushes into FOMO.",
-            "Losses are just tuition fees for your trading business. Learn and move forward."
-        ];
-
-        function extractDisplayNameFromEmail(email) {
-            if (!email) return "Trader";
-            const localPart = email.split('@')[0] || "Trader";
-            return localPart
-                .replace(/[._-]+/g, ' ')
-                .trim()
-                .replace(/\b\w/g, ch => ch.toUpperCase());
+        function todayStr() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${day}`;
         }
 
-        function hasRecoveryParamsInUrl() {
-            const hash = window.location.hash || "";
-            const search = window.location.search || "";
-            return /type=recovery|recovery_token|token_hash=.*type=recovery/i.test(hash + "&" + search);
+        function setBoxMessage(boxId, msg, isError) {
+            const box = document.getElementById(boxId);
+            box.textContent = msg;
+            box.className = "status-msg " + (isError ? "status-error" : "status-ok");
         }
 
-        function setDailyMotivation() {
-            const el = document.getElementById('dailyMotivationText');
-            if (!el) return;
-            const dayIndex = new Date().getDate() % motivationQuotes.length;
-            el.innerText = `"${motivationQuotes[dayIndex]}"`;
+        function clearBoxMessage(boxId) {
+            const box = document.getElementById(boxId);
+            box.textContent = "";
+            box.className = "status-msg";
         }
 
-        function syncReferralUI() {
-            document.getElementById('refCode1Text').innerText = REFERRAL_CONFIG.code1;
-            document.getElementById('refLink1Text').innerText = REFERRAL_CONFIG.link1;
-            document.getElementById('refLink1Anchor').href = REFERRAL_CONFIG.link1;
-            document.getElementById('refCode2Text').innerText = REFERRAL_CONFIG.code2;
-            document.getElementById('refLink2Text').innerText = REFERRAL_CONFIG.link2;
-            document.getElementById('refLink2Anchor').href = REFERRAL_CONFIG.link2;
-        }
-
-        function isValidGmail(email) {
-            return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test((email || "").trim());
-        }
-
-        function resetUserWorkspaceState() {
-            accountsMap = {};
-            lastDeletedMonthData = null;
-            document.getElementById('accountSelect').innerHTML = '<option value="">No Account</option>';
-            document.getElementById('tradeTableBody').innerHTML = '';
-            document.getElementById('undoBtn').classList.add('hidden');
-            document.getElementById('headerUserLabel').innerText = "Trading Dashboard";
-            document.getElementById('winRateDisplay').innerText = "0%";
-            document.getElementById('totalPnlDisplay').innerText = "$0.00";
-            document.getElementById('largestWinDisplay').innerText = "$0.00";
-            document.getElementById('largestLossDisplay').innerText = "$0.00";
-            document.getElementById('totalTradesDisplay').innerText = "0";
-            document.getElementById('profitFactorDisplay').innerText = "0.0";
-            document.getElementById('currentBalanceDisplay').innerText = "$0.00";
-            document.getElementById('todaysPnlDisplay').innerText = "$0.00";
-
-            if (equityChart) {
-                equityChart.data.labels = ['Start'];
-                equityChart.data.datasets[0].data = [0];
-                equityChart.update();
-            }
-        }
-
-        function hideExternalBadges() {
-            document.querySelectorAll('a, div, span, iframe').forEach(el => {
-                const txt = (el.textContent || "").trim();
-                const href = (el.getAttribute && el.getAttribute('href')) || "";
-                const cls = (typeof el.className === 'string') ? el.className : "";
-                if (
-                    /netlify-badge/i.test(cls) ||
-                    /netlify\.com/i.test(href) ||
-                    (txt === "Powered by Netlify" && el.children.length <= 2)
-                ) {
-                    const target = el.closest('a, [class*="netlify"], div') || el;
-                    if (target && target.id !== 'mainApp' && target.offsetHeight < 100 && target.offsetWidth < 360) {
-                        target.style.setProperty('display', 'none', 'important');
-                        target.style.setProperty('visibility', 'hidden', 'important');
-                    }
+        function cleanupOldDemoSessions() {
+            const today = todayStr();
+            for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                const key = sessionStorage.key(i);
+                if (key && key.startsWith(DEMO_KEY_PREFIX) && !key.startsWith(DEMO_KEY_PREFIX + today + "_")) {
+                    sessionStorage.removeItem(key);
                 }
-            });
-        }
-
-        const badgeObserver = new MutationObserver(() => hideExternalBadges());
-        badgeObserver.observe(document.documentElement, { childList: true, subtree: true });
-        setInterval(hideExternalBadges, 1000);
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            syncReferralUI();
-            setDailyMotivation();
-            populateYearsAndMonths();
-            initChart();
-            hideExternalBadges();
-
-            if (hasRecoveryParamsInUrl()) {
-                isRecoveryMode = true;
-            }
-
-            const { data: { session } } = await sb.auth.getSession();
-
-            if (isRecoveryMode && session && session.user) {
-                openResetPasswordModal();
-            } else if (session && session.user) {
-                await startAuthenticatedSession(session.user);
-            } else {
-                showAuthScreen();
-            }
-
-            sb.auth.onAuthStateChange(async (event, sess) => {
-                if (event === 'PASSWORD_RECOVERY' || hasRecoveryParamsInUrl()) {
-                    isRecoveryMode = true;
-                    openResetPasswordModal();
-                } else if (event === 'SIGNED_IN' && sess?.user) {
-                    if (isRecoveryMode) {
-                        openResetPasswordModal();
-                        return;
-                    }
-                    if (!currentUser || currentUser.id !== sess.user.id) {
-                        resetUserWorkspaceState();
-                        await startAuthenticatedSession(sess.user);
-                    }
-                } else if (event === 'SIGNED_OUT') {
-                    isRecoveryMode = false;
-                    currentUser = null;
-                    resetUserWorkspaceState();
-                    showAuthScreen();
-                }
-            });
-        });
-
-        function showAuthScreen() {
-            document.getElementById('resetPasswordModal').classList.add('hidden');
-            document.getElementById('authModal').classList.remove('hidden');
-            document.getElementById('mainApp').style.opacity = "0.2";
-            document.getElementById('mainApp').style.pointerEvents = "none";
-        }
-
-        function switchAuthTab(tab) {
-            const signInForm = document.getElementById('signInForm');
-            const signUpForm = document.getElementById('signUpForm');
-            const tabSignIn = document.getElementById('tabSignIn');
-            const tabSignUp = document.getElementById('tabSignUp');
-
-            if (tab === 'signin') {
-                signInForm.classList.remove('hidden');
-                signUpForm.classList.add('hidden');
-                tabSignIn.className = "btn btn-emerald";
-                tabSignUp.className = "btn btn-slate";
-            } else {
-                signUpForm.classList.remove('hidden');
-                signInForm.classList.add('hidden');
-                tabSignUp.className = "btn btn-blue";
-                tabSignIn.className = "btn btn-slate";
-            }
-            tabSignIn.style.flex = "1";
-            tabSignIn.style.padding = "10px";
-            tabSignUp.style.flex = "1";
-            tabSignUp.style.padding = "10px";
-        }
-
-        async function handleSignIn(e) {
-            e.preventDefault();
-            isRecoveryMode = false;
-            const email = document.getElementById('signInEmail').value.trim().toLowerCase();
-            const password = document.getElementById('signInPassword').value;
-
-            if (!isValidGmail(email)) {
-                showCustomAlert("Gmail Required", "Only valid @gmail.com addresses are allowed.", "danger");
-                return;
-            }
-
-            const { data, error } = await sb.auth.signInWithPassword({ email, password });
-            if (error) {
-                showCustomAlert("Sign In Failed", error.message, "danger");
-                return;
-            }
-            if (data.user) {
-                resetUserWorkspaceState();
-                await startAuthenticatedSession(data.user);
             }
         }
 
-        async function handleSignUp(e) {
-            e.preventDefault();
-            isRecoveryMode = false;
-            const email = document.getElementById('signUpEmail').value.trim().toLowerCase();
-            const password = document.getElementById('signUpPassword').value;
-
-            if (!isValidGmail(email)) {
-                showCustomAlert("Gmail Required", "Only valid @gmail.com addresses are allowed.", "danger");
-                return;
+        function saveDemoSnapshot() {
+            if (state.mode !== "demo" || !state.demoSession) return;
+            const today = todayStr();
+            if (state.demoSession.day !== today) {
+                state.demoSession.day = today;
+                state.trades = [];
             }
-
-            const autoName = extractDisplayNameFromEmail(email);
-
-            const { data, error } = await sb.auth.signUp({
-                email,
-                password,
-                options: {
-                    data: { full_name: autoName },
-                    emailRedirectTo: window.location.origin + "/"
-                }
-            });
-
-            if (error) {
-                showCustomAlert("Sign Up Failed", error.message, "danger");
-                return;
-            }
-
-            if (data.user && data.session) {
-                resetUserWorkspaceState();
-                await startAuthenticatedSession(data.user);
-            } else {
-                showCustomAlert("Verify Gmail", "Check your Gmail inbox to confirm your account, then sign in.", "success");
-                switchAuthTab('signin');
-            }
-        }
-
-        async function handleForgotPassword() {
-            const emailInput = document.getElementById('signInEmail');
-            const email = (emailInput?.value || "").trim().toLowerCase();
-
-            if (!isValidGmail(email)) {
-                showCustomAlert("Gmail Required", "Please type your valid @gmail.com address in the Gmail box first.", "danger");
-                return;
-            }
-
-            const { error } = await sb.auth.resetPasswordForEmail(email, {
-                redirectTo: window.location.origin + "/"
-            });
-
-            if (error) {
-                showCustomAlert("Recovery Failed", error.message, "danger");
-                return;
-            }
-
-            showCustomAlert("Reset Link Sent", "Check your Gmail inbox and click the reset link to set a new password.", "success");
-        }
-
-        function openResetPasswordModal() {
-            document.getElementById('authModal').classList.add('hidden');
-            document.getElementById('mainApp').style.opacity = "0.2";
-            document.getElementById('mainApp').style.pointerEvents = "none";
-            document.getElementById('newRecoveryPassword').value = '';
-            document.getElementById('confirmRecoveryPassword').value = '';
-            document.getElementById('resetPasswordModal').classList.remove('hidden');
-        }
-
-        async function handleUpdatePassword(e) {
-            e.preventDefault();
-            const newPass = document.getElementById('newRecoveryPassword').value;
-            const confirmPass = document.getElementById('confirmRecoveryPassword').value;
-
-            if (newPass !== confirmPass) {
-                showCustomAlert("Mismatch", "New password and confirm password do not match.", "danger");
-                return;
-            }
-
-            const { data, error } = await sb.auth.updateUser({ password: newPass });
-            if (error) {
-                showCustomAlert("Update Failed", error.message, "danger");
-                return;
-            }
-
-            isRecoveryMode = false;
-            if (window.location.hash || window.location.search.includes("code=")) {
-                window.history.replaceState({}, document.title, window.location.origin + "/");
-            }
-
-            document.getElementById('resetPasswordModal').classList.add('hidden');
-            showCustomAlert("Password Updated", "Your password has been updated successfully.", "success");
-
-            if (data?.user) {
-                resetUserWorkspaceState();
-                await startAuthenticatedSession(data.user);
-            }
-        }
-
-        async function handleGoogleAuth() {
-            isRecoveryMode = false;
-            const { error } = await sb.auth.signInWithOAuth({
-                provider: 'google',
-                options: {
-                    redirectTo: window.location.origin + "/"
-                }
-            });
-            if (error) {
-                showCustomAlert("Google Auth Error", error.message, "danger");
-            }
-        }
-
-        async function handleSignOut() {
-            isRecoveryMode = false;
-            currentUser = null;
-            resetUserWorkspaceState();
-            await sb.auth.signOut();
-            showAuthScreen();
-        }
-
-        async function startAuthenticatedSession(user) {
-            if (!user || !user.id) {
-                showAuthScreen();
-                return;
-            }
-
-            if (user.email && !isValidGmail(user.email)) {
-                await sb.auth.signOut();
-                showCustomAlert("Gmail Only", "Please sign in with a valid @gmail.com account.", "danger");
-                return;
-            }
-
-            currentUser = user;
-            resetUserWorkspaceState();
-
-            document.getElementById('authModal').classList.add('hidden');
-            document.getElementById('resetPasswordModal').classList.add('hidden');
-            document.getElementById('mainApp').style.opacity = "1";
-            document.getElementById('mainApp').style.pointerEvents = "auto";
-
-            const displayName = user.user_metadata?.full_name || extractDisplayNameFromEmail(user.email);
-            document.getElementById('headerUserLabel').innerText = `${displayName} (${user.email})`;
-
-            await loadAccountsAndTradesFromDb();
-
-            if (Object.keys(accountsMap).length === 0) {
-                await createAccountInDb("Main Account", 1000);
-                await loadAccountsAndTradesFromDb();
-            }
-
-            updateAccountDropdown();
-            switchAccount(false);
-        }
-
-        async function loadAccountsAndTradesFromDb() {
-            if (!currentUser || !currentUser.id) return;
-
-            const activeUserId = currentUser.id;
-
-            const { data: accRows, error: accErr } = await sb
-                .from('trading_accounts')
-                .select('id, name, capital, user_id')
-                .eq('user_id', activeUserId)
-                .order('created_at', { ascending: true });
-
-            if (accErr) {
-                showCustomAlert("Database Error", accErr.message, "danger");
-                return;
-            }
-
-            const { data: tradeRows, error: trErr } = await sb
-                .from('trades')
-                .select('id, account_id, trade_date, session, pair, trade_type, pnl, mindset, setup, user_id')
-                .eq('user_id', activeUserId)
-                .order('trade_date', { ascending: true });
-
-            if (trErr) {
-                showCustomAlert("Database Error", trErr.message, "danger");
-                return;
-            }
-
-            if (!currentUser || currentUser.id !== activeUserId) return;
-
-            const tradesByAccId = {};
-            (tradeRows || [])
-                .filter(t => t.user_id === activeUserId)
-                .forEach(t => {
-                    if (!tradesByAccId[t.account_id]) tradesByAccId[t.account_id] = [];
-                    tradesByAccId[t.account_id].push({
-                        id: t.id,
-                        date: t.trade_date,
-                        session: t.session,
-                        pair: t.pair,
-                        type: t.trade_type,
-                        pnl: parseFloat(t.pnl) || 0,
-                        mindset: t.mindset || "",
-                        setup: t.setup || ""
-                    });
-                });
-
-            accountsMap = {};
-            (accRows || [])
-                .filter(acc => acc.user_id === activeUserId)
-                .forEach(acc => {
-                    accountsMap[acc.name] = {
-                        id: acc.id,
-                        capital: parseFloat(acc.capital) || 0,
-                        trades: tradesByAccId[acc.id] || []
-                    };
-                });
-        }
-
-        async function createAccountInDb(name, capital) {
-            if (!currentUser || !currentUser.id) return false;
-            const { error } = await sb
-                .from('trading_accounts')
-                .insert({
-                    user_id: currentUser.id,
-                    name,
-                    capital
-                });
-            if (error) {
-                showCustomAlert("Account Error", error.message, "danger");
-                return false;
-            }
-            return true;
-        }
-
-        function openReferModal() { syncReferralUI(); document.getElementById('referModal').classList.remove('hidden'); }
-        function closeReferModal() { document.getElementById('referModal').classList.add('hidden'); }
-        function openDonateModal() { document.getElementById('donateModal').classList.remove('hidden'); }
-        function closeDonateModal() { document.getElementById('donateModal').classList.add('hidden'); }
-        function openSupportModal() { document.getElementById('supportModal').classList.remove('hidden'); }
-        function closeSupportModal() { document.getElementById('supportModal').classList.add('hidden'); }
-
-        function openWithdrawModal() {
-            if (!document.getElementById('accountSelect').value) { openAddAccountModal(); return; }
-            document.getElementById('withdrawDateInput').value = new Date().toISOString().split('T')[0];
-            document.getElementById('withdrawAmountInput').value = '';
-            document.getElementById('withdrawNoteInput').value = '';
-            document.getElementById('withdrawModal').classList.remove('hidden');
-        }
-        function closeWithdrawModal() { document.getElementById('withdrawModal').classList.add('hidden'); }
-
-        async function confirmWithdraw() {
-            if (!currentUser || !currentUser.id) return;
-            const date = document.getElementById('withdrawDateInput').value;
-            const rawAmount = parseFloat(document.getElementById('withdrawAmountInput').value);
-            const note = document.getElementById('withdrawNoteInput').value.trim();
-
-            if (!date || isNaN(rawAmount) || rawAmount <= 0) {
-                showCustomAlert("Invalid Amount", "Please enter a valid withdraw amount greater than 0.", "danger");
-                return;
-            }
-
-            const accName = document.getElementById('accountSelect').value;
-            const acc = accountsMap[accName];
-            if (!acc) return;
-
-            const negativePnl = -Math.abs(rawAmount);
-
-            const { error } = await sb
-                .from('trades')
-                .insert({
-                    user_id: currentUser.id,
-                    account_id: acc.id,
-                    trade_date: date,
-                    session: "Withdraw",
-                    pair: "WITHDRAW",
-                    trade_type: "SELL",
-                    pnl: negativePnl,
-                    mindset: "Payout",
-                    setup: note || "Withdraw"
-                });
-
-            if (error) {
-                showCustomAlert("Withdraw Failed", error.message, "danger");
-                return;
-            }
-
-            await loadAccountsAndTradesFromDb();
-            closeWithdrawModal();
-            const [y, m] = date.split('-');
-            document.getElementById('yearFilter').value = y;
-            document.getElementById('monthFilter').value = m;
-            filterTradesByMonth();
-        }
-
-        function copyToClipboard(text) {
-            navigator.clipboard.writeText(text);
-            showCustomAlert("Copied!", "Copied to clipboard!", "success");
-        }
-
-        function calculateLotSize() {
-            const bal = parseFloat(document.getElementById('calcBalance').value) || 0;
-            const riskP = parseFloat(document.getElementById('calcRiskPercent').value) || 0;
-            const sl = parseFloat(document.getElementById('calcStopLoss').value) || 1;
-            const riskAmt = (bal * riskP) / 100;
-            document.getElementById('resRiskAmount').innerText = `$${riskAmt.toFixed(2)}`;
-            document.getElementById('resLotSize').innerText = `${(riskAmt / (sl * 10)).toFixed(2)} Lots`;
-        }
-
-        function formatDateToDMY(ds) {
-            const p = (ds || "").split('-');
-            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ds;
-        }
-
-        function showCustomAlert(title, message, type = 'info', onConfirm = null) {
-            document.getElementById('alertTitle').innerText = title;
-            document.getElementById('alertMessage').innerText = message;
-            const iconEl = document.getElementById('alertIcon');
-            const btnEl = document.getElementById('alertButtons');
-            iconEl.innerHTML = type === 'danger' ? "⚠️" : "✅";
-            if (onConfirm) {
-                btnEl.innerHTML = `<button onclick="closeAlertModal()" class="btn btn-slate" style="flex:1;">Cancel</button><button id="alertConfirmBtn" class="btn btn-rose" style="flex:1;">Confirm</button>`;
-                document.getElementById('alertConfirmBtn').onclick = () => { closeAlertModal(); onConfirm(); };
-            } else {
-                btnEl.innerHTML = `<button onclick="closeAlertModal()" class="btn btn-emerald" style="width:100%;">OK</button>`;
-            }
-            document.getElementById('customAlertModal').classList.remove('hidden');
-        }
-
-        function closeAlertModal() { document.getElementById('customAlertModal').classList.add('hidden'); }
-
-        function openCalculatorModal() {
-            const accName = document.getElementById('accountSelect').value;
-            document.getElementById('calcBalance').value = (accName && accountsMap[accName]) ? accountsMap[accName].capital : 1000;
-            calculateLotSize();
-            document.getElementById('calculatorModal').classList.remove('hidden');
-        }
-        function closeCalculatorModal() { document.getElementById('calculatorModal').classList.add('hidden'); }
-
-        function toggleChartFullscreen() {
-            const section = document.getElementById('chartSection');
-            const btn = document.getElementById('fullscreenBtn');
-            const chartContainer = document.getElementById('chartContainer');
-            if (!section.style.position || section.style.position !== 'fixed') {
-                section.style.position = 'fixed'; section.style.inset = '0'; section.style.zIndex = '100'; section.style.borderRadius = '0';
-                chartContainer.style.height = 'calc(100vh - 100px)'; btn.innerText = "🗙 Exit Fullscreen";
-            } else {
-                section.style.position = 'static'; chartContainer.style.height = '320px'; btn.innerText = "🖎 Fullscreen";
-            }
-            setTimeout(() => { if (equityChart) equityChart.resize(); }, 100);
-        }
-
-        function populateYearsAndMonths() {
-            const ys = document.getElementById('yearFilter'); const cy = new Date().getFullYear(); ys.innerHTML = '';
-            for (let y = cy - 5; y <= cy + 25; y++) {
-                const opt = document.createElement('option'); opt.value = y; opt.innerText = y;
-                if (y === cy) opt.selected = true; ys.appendChild(opt);
-            }
-            document.getElementById('monthFilter').value = (new Date().getMonth() + 1).toString().padStart(2, '0');
-        }
-
-        function updateAccountDropdown() {
-            const select = document.getElementById('accountSelect');
-            const currentVal = select.value;
-            select.innerHTML = '';
-            const keys = Object.keys(accountsMap);
-            if (keys.length === 0) {
-                select.innerHTML = '<option value="">No Accounts</option>';
-                return;
-            }
-            keys.forEach(accName => {
-                const opt = document.createElement('option');
-                opt.value = accName;
-                opt.innerText = `${accName} ($${accountsMap[accName].capital})`;
-                select.appendChild(opt);
-            });
-            select.value = accountsMap[currentVal] ? currentVal : keys[0];
-        }
-
-        function handleAccountAction(selectEl) {
-            const action = selectEl.value;
-            selectEl.value = "";
-            if (action === 'rename') openRenameModal();
-            else if (action === 'delete') deleteCurrentAccount();
-        }
-
-        function openAddAccountModal() {
-            document.getElementById('newAccNameInput').value = '';
-            document.getElementById('addAccountModal').classList.remove('hidden');
-        }
-        function closeAddAccountModal() { document.getElementById('addAccountModal').classList.add('hidden'); }
-
-        async function confirmAddAccount() {
-            const name = document.getElementById('newAccNameInput').value.trim();
-            const cap = parseFloat(document.getElementById('newAccCapitalInput').value) || 1000;
-            if (!name || accountsMap[name]) return;
-
-            const ok = await createAccountInDb(name, cap);
-            if (!ok) return;
-
-            await loadAccountsAndTradesFromDb();
-            updateAccountDropdown();
-            document.getElementById('accountSelect').value = name;
-            closeAddAccountModal();
-            switchAccount();
-        }
-
-        function openRenameModal() {
-            document.getElementById('renameAccInput').value = document.getElementById('accountSelect').value;
-            document.getElementById('renameAccountModal').classList.remove('hidden');
-        }
-        function closeRenameModal() { document.getElementById('renameAccountModal').classList.add('hidden'); }
-
-        async function confirmRenameAccount() {
-            if (!currentUser || !currentUser.id) return;
-            const oldName = document.getElementById('accountSelect').value;
-            const newName = document.getElementById('renameAccInput').value.trim();
-            if (!newName || newName === oldName || accountsMap[newName] || !accountsMap[oldName]) return;
-
-            const { error } = await sb
-                .from('trading_accounts')
-                .update({ name: newName })
-                .eq('id', accountsMap[oldName].id)
-                .eq('user_id', currentUser.id);
-
-            if (error) {
-                showCustomAlert("Rename Failed", error.message, "danger");
-                return;
-            }
-
-            await loadAccountsAndTradesFromDb();
-            updateAccountDropdown();
-            document.getElementById('accountSelect').value = newName;
-            closeRenameModal();
-            switchAccount();
-        }
-
-        function deleteCurrentAccount() {
-            if (!currentUser || !currentUser.id) return;
-            const accName = document.getElementById('accountSelect').value;
-            if (!accName || !accountsMap[accName]) return;
-
-            showCustomAlert("Delete Account", `Delete "${accName}"?`, 'danger', async () => {
-                const { error } = await sb
-                    .from('trading_accounts')
-                    .delete()
-                    .eq('id', accountsMap[accName].id)
-                    .eq('user_id', currentUser.id);
-
-                if (error) {
-                    showCustomAlert("Delete Failed", error.message, "danger");
-                    return;
-                }
-
-                await loadAccountsAndTradesFromDb();
-                if (Object.keys(accountsMap).length === 0) {
-                    await createAccountInDb("Main Account", 1000);
-                    await loadAccountsAndTradesFromDb();
-                }
-                updateAccountDropdown();
-                switchAccount();
-            });
-        }
-
-        function openAddTradeModal() {
-            if (!document.getElementById('accountSelect').value) { openAddAccountModal(); return; }
-            document.getElementById('tradeDateInput').value = new Date().toISOString().split('T')[0];
-            document.getElementById('tradePairInput').value = '';
-            document.getElementById('tradePnlInput').value = '';
-            document.getElementById('addTradeModal').classList.remove('hidden');
-        }
-        function closeAddTradeModal() { document.getElementById('addTradeModal').classList.add('hidden'); }
-
-        async function saveNewTrade() {
-            if (!currentUser || !currentUser.id) return;
-            const date = document.getElementById('tradeDateInput').value;
-            const pnl = parseFloat(document.getElementById('tradePnlInput').value);
-            if (!date || isNaN(pnl)) return;
-
-            const accName = document.getElementById('accountSelect').value;
-            const acc = accountsMap[accName];
-            if (!acc) return;
-
-            const { error } = await sb
-                .from('trades')
-                .insert({
-                    user_id: currentUser.id,
-                    account_id: acc.id,
-                    trade_date: date,
-                    session: document.getElementById('tradeSessionInput').value,
-                    pair: document.getElementById('tradePairInput').value.trim(),
-                    trade_type: document.getElementById('tradeTypeInput').value,
-                    pnl,
-                    mindset: document.getElementById('tradeMindsetInput').value.trim(),
-                    setup: document.getElementById('tradeSetupInput').value.trim()
-                });
-
-            if (error) {
-                showCustomAlert("Save Failed", error.message, "danger");
-                return;
-            }
-
-            await loadAccountsAndTradesFromDb();
-            closeAddTradeModal();
-            const [y, m] = date.split('-');
-            document.getElementById('yearFilter').value = y;
-            document.getElementById('monthFilter').value = m;
-            filterTradesByMonth();
-        }
-
-        function switchAccount() {
-            document.getElementById('undoBtn').classList.add('hidden');
-            filterTradesByMonth();
-        }
-
-        function filterTradesByMonth() {
-            const accName = document.getElementById('accountSelect').value;
-            const m = document.getElementById('monthFilter').value;
-            const y = document.getElementById('yearFilter').value;
-            const prefix = `${y}-${m}`;
-
-            document.getElementById('chartTitle').innerText = `Equity Curve - ${accName || 'Account'} (${m}/${y})`;
-            document.getElementById('tableTitle').innerText = `Trade Log - ${m}/${y}`;
-
-            const tb = document.getElementById('tradeTableBody');
-            tb.innerHTML = '';
-
-            if (currentUser && accName && accountsMap[accName]) {
-                accountsMap[accName].trades.forEach(trade => {
-                    if (trade.date && trade.date.startsWith(prefix)) {
-                        renderTradeRow(trade);
-                    }
-                });
-            }
-            updateDashboard();
-        }
-
-        function clearCurrentMonthData() {
-            if (!currentUser || !currentUser.id) return;
-            const accName = document.getElementById('accountSelect').value;
-            if (!accName || !accountsMap[accName]) return;
-
-            const prefix = `${document.getElementById('yearFilter').value}-${document.getElementById('monthFilter').value}`;
-            const deleted = accountsMap[accName].trades.filter(t => t.date && t.date.startsWith(prefix));
-            if (deleted.length === 0) return;
-
-            showCustomAlert("Clear Month", "Clear all trades and withdrawals for this month?", 'danger', async () => {
-                const ids = deleted.map(d => d.id);
-                const { error } = await sb
-                    .from('trades')
-                    .delete()
-                    .in('id', ids)
-                    .eq('user_id', currentUser.id);
-
-                if (error) {
-                    showCustomAlert("Clear Failed", error.message, "danger");
-                    return;
-                }
-
-                lastDeletedMonthData = deleted.map(({ id, ...rest }) => ({
-                    ...rest,
-                    account_id: accountsMap[accName].id,
-                    user_id: currentUser.id
-                }));
-
-                await loadAccountsAndTradesFromDb();
-                filterTradesByMonth();
-                document.getElementById('undoBtn').classList.remove('hidden');
-            });
-        }
-
-        async function undoClearMonthData() {
-            if (!currentUser || !currentUser.id || !lastDeletedMonthData || lastDeletedMonthData.length === 0) return;
-
-            const safeRows = lastDeletedMonthData.map(row => ({
-                ...row,
-                user_id: currentUser.id
+            const key = `${DEMO_KEY_PREFIX}${state.demoSession.day}_${state.demoSession.id}`;
+            sessionStorage.setItem(key, JSON.stringify({
+                demoSession: state.demoSession,
+                startingBalance: state.startingBalance,
+                trades: state.trades
             }));
+        }
 
-            const { error } = await sb.from('trades').insert(safeRows);
-            if (error) {
-                showCustomAlert("Undo Failed", error.message, "danger");
-                return;
+        function removeDemoSnapshot() {
+            if (state.demoSession) {
+                const key = `${DEMO_KEY_PREFIX}${state.demoSession.day}_${state.demoSession.id}`;
+                sessionStorage.removeItem(key);
             }
-
-            lastDeletedMonthData = null;
-            document.getElementById('undoBtn').classList.add('hidden');
-            await loadAccountsAndTradesFromDb();
-            filterTradesByMonth();
         }
 
         function initChart() {
-            if (equityChart) return;
-            const ctx = document.getElementById('equityChart').getContext('2d');
-            equityChart = new Chart(ctx, {
-                type: 'line',
+            const canvas = document.getElementById("equityCanvas");
+            if (!canvas || !window.Chart) return;
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(canvas.getContext("2d"), {
+                type: "line",
                 data: {
-                    labels: ['Start'],
+                    labels: ["Start"],
                     datasets: [{
-                        label: 'Equity',
-                        data: [1000],
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                        borderWidth: 3,
+                        label: "Balance",
+                        data: [0],
+                        borderColor: "#10b981",
+                        backgroundColor: "rgba(16, 185, 129, 0.12)",
+                        borderWidth: 2.5,
                         fill: true,
-                        tension: 0.3
+                        tension: 0.25
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
-                    scales: { x: { grid: { color: '#1e293b' } }, y: { grid: { color: '#1e293b' } } }
+                    scales: {
+                        x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+                        y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+                    }
                 }
             });
         }
 
-        function isWithdrawEntry(trade) {
-            return trade.session === "Withdraw" || (trade.pair || "").toUpperCase() === "WITHDRAW";
+        function showAuthOnly() {
+            state = { mode: null, user: null, demoSession: null, startingBalance: 1000, trades: [] };
+            document.getElementById("dashboard").classList.add("hidden");
+            document.getElementById("demoModal").classList.add("hidden");
+            document.getElementById("tradeModal").classList.add("hidden");
+            document.getElementById("withdrawModal").classList.add("hidden");
+            document.getElementById("calcModal").classList.add("hidden");
+            document.getElementById("toolsModal").classList.add("hidden");
+            document.getElementById("forgotModal").classList.add("hidden");
+            document.getElementById("quickSupportModal").classList.add("hidden");
+            document.getElementById("authModal").classList.remove("hidden");
+            renderDashboard();
         }
 
-        function renderTradeRow(trade) {
-            const tb = document.getElementById('tradeTableBody');
-            const row = document.createElement('tr');
-            row.dataset.tradeId = trade.id;
-            const isWithdraw = isWithdrawEntry(trade);
-
-            row.innerHTML = `
-                <td><input type="date" value="${trade.date}" onchange="updateTradeRowInDb(this)"></td>
-                <td><select onchange="updateTradeRowInDb(this)"><option ${trade.session==='London'?'selected':''}>London</option><option ${trade.session==='New York'?'selected':''}>New York</option><option ${trade.session==='Tokyo'?'selected':''}>Tokyo</option><option ${trade.session==='Sydney'?'selected':''}>Sydney</option><option ${isWithdraw?'selected':''}>Withdraw</option></select></td>
-                <td><input type="text" value="${trade.pair}" onchange="updateTradeRowInDb(this)" style="width: 90px; ${isWithdraw ? 'color:#fbbf24;font-weight:700;' : ''}"></td>
-                <td><select onchange="updateTradeRowInDb(this)"><option ${trade.type==='BUY'?'selected':''}>BUY</option><option ${trade.type==='SELL'?'selected':''}>SELL</option></select></td>
-                <td><input type="number" step="any" value="${trade.pnl}" onchange="updateTradeRowInDb(this)" style="width: 80px; ${trade.pnl < 0 ? 'color:#f43f5e;' : 'color:#34d399;'}"></td>
-                <td><input type="text" value="${trade.mindset}" onchange="updateTradeRowInDb(this)" style="width: 80px;"></td>
-                <td><input type="text" value="${trade.setup}" onchange="updateTradeRowInDb(this)" style="width: 90px;"></td>
-                <td><button onclick="deleteTradeRowInDb(this)" style="color: #f43f5e; background: none; border: none; font-weight: bold; cursor: pointer;">X</button></td>
-            `;
-            tb.appendChild(row);
+        function showDashboard() {
+            document.getElementById("authModal").classList.add("hidden");
+            document.getElementById("demoModal").classList.add("hidden");
+            document.getElementById("forgotModal").classList.add("hidden");
+            document.getElementById("quickSupportModal").classList.add("hidden");
+            document.getElementById("dashboard").classList.remove("hidden");
+            initChart();
+            renderDashboard();
         }
 
-        async function updateTradeRowInDb(el) {
-            const row = el.closest('tr');
-            const tradeId = row.dataset.tradeId;
-            if (!tradeId || !currentUser || !currentUser.id) return;
+        function switchTab(mode) {
+            clearBoxMessage("authStatusBox");
+            const signInForm = document.getElementById("signInForm");
+            const signUpForm = document.getElementById("signUpForm");
+            const btnIn = document.getElementById("showSignInBtn");
+            const btnUp = document.getElementById("showSignUpBtn");
 
-            const updatedFields = {
-                trade_date: row.querySelectorAll('input')[0].value,
-                session: row.querySelectorAll('select')[0].value,
-                pair: row.querySelectorAll('input')[1].value.trim(),
-                trade_type: row.querySelectorAll('select')[1].value,
-                pnl: parseFloat(row.querySelectorAll('input')[2].value) || 0,
-                mindset: row.querySelectorAll('input')[3].value.trim(),
-                setup: row.querySelectorAll('input')[4].value.trim()
-            };
-
-            const { error } = await sb
-                .from('trades')
-                .update(updatedFields)
-                .eq('id', tradeId)
-                .eq('user_id', currentUser.id);
-
-            if (error) {
-                showCustomAlert("Update Failed", error.message, "danger");
-                return;
+            if (mode === "signup") {
+                signUpForm.classList.remove("hidden");
+                signInForm.classList.add("hidden");
+                btnUp.className = "btn btn-blue";
+                btnIn.className = "btn btn-dark";
+            } else {
+                signInForm.classList.remove("hidden");
+                signUpForm.classList.add("hidden");
+                btnIn.className = "btn btn-green";
+                btnUp.className = "btn btn-dark";
             }
-
-            await loadAccountsAndTradesFromDb();
-            filterTradesByMonth();
+            btnIn.style.flex = "1";
+            btnUp.style.flex = "1";
         }
 
-        async function deleteTradeRowInDb(btn) {
-            const row = btn.closest('tr');
-            const tradeId = row.dataset.tradeId;
-            if (!tradeId || !currentUser || !currentUser.id) return;
+        function openDemoModal() {
+            document.getElementById("demoNameInput").value = "";
+            document.getElementById("demoBalanceInput").value = "1000";
+            document.getElementById("demoModal").classList.remove("hidden");
+        }
 
-            const { error } = await sb
-                .from('trades')
-                .delete()
-                .eq('id', tradeId)
-                .eq('user_id', currentUser.id);
+        function closeDemoModal() {
+            document.getElementById("demoModal").classList.add("hidden");
+        }
 
-            if (error) {
-                showCustomAlert("Delete Failed", error.message, "danger");
-                return;
+        function openForgotModal() {
+            clearBoxMessage("forgotStatusBox");
+            const currentLoginEmail = document.getElementById("signInEmail").value.trim();
+            document.getElementById("forgotEmail").value = currentLoginEmail;
+            document.getElementById("forgotModal").classList.remove("hidden");
+        }
+
+        function closeForgotModal() {
+            document.getElementById("forgotModal").classList.add("hidden");
+        }
+
+        function openQuickSupportModal() {
+            document.getElementById("quickSupportModal").classList.remove("hidden");
+        }
+
+        function closeQuickSupportModal() {
+            document.getElementById("quickSupportModal").classList.add("hidden");
+        }
+
+        function updateCalc() {
+            const bal = parseFloat(document.getElementById("calcBal").value) || 0;
+            const risk = parseFloat(document.getElementById("calcRisk").value) || 0;
+            const sl = parseFloat(document.getElementById("calcSl").value) || 1;
+            const amt = (bal * risk) / 100;
+            const lot = amt / (sl * 10);
+            document.getElementById("calcRiskOut").textContent = `$${amt.toFixed(2)}`;
+            document.getElementById("calcLotOut").textContent = `${lot.toFixed(2)} Lots`;
+        }
+
+        async function loadUserTrades(user) {
+            state.mode = "user";
+            state.user = user;
+            state.demoSession = null;
+            state.startingBalance = 1000;
+            state.trades = [];
+
+            document.getElementById("sessionLabel").textContent = `Account: ${user.email}`;
+
+            if (sb) {
+                const { data, error } = await sb
+                    .from("trades")
+                    .select("id, trade_date, session, pair, trade_type, pnl, mindset, setup")
+                    .eq("user_id", user.id)
+                    .order("trade_date", { ascending: true });
+
+                if (!error && Array.isArray(data)) {
+                    state.trades = data.map(row => ({
+                        id: row.id,
+                        date: row.trade_date,
+                        session: row.session || "New York",
+                        pair: row.pair,
+                        side: row.trade_type,
+                        pnl: Number(row.pnl) || 0,
+                        mindset: row.mindset || "",
+                        setup: row.setup || ""
+                    }));
+                }
             }
-
-            await loadAccountsAndTradesFromDb();
-            filterTradesByMonth();
+            showDashboard();
         }
 
-        function updateDashboard() {
-            const currency = document.getElementById('currencySelect').value;
-            const accName = document.getElementById('accountSelect').value;
-            const acc = currentUser && accName && accountsMap[accName] ? accountsMap[accName] : null;
+        function getFilteredTrades() {
+            const pairFilter = (document.getElementById("filterPair").value || "").trim().toUpperCase();
+            const setupFilter = (document.getElementById("filterSetup").value || "").trim().toLowerCase();
+            const sessionFilter = document.getElementById("filterSession").value || "";
 
-            let startingCapital = acc ? parseFloat(acc.capital) || 0 : 0;
-            let totalPnl = 0, totalTrades = 0, wins = 0, grossWin = 0, grossLoss = 0, maxWin = 0, maxLoss = 0, todaysPnl = 0;
-            let equityData = [startingCapital], labels = ['Start'];
-            const todayStr = new Date().toISOString().split('T')[0];
+            return state.trades.filter(t => {
+                const matchesPair = !pairFilter || String(t.pair || "").toUpperCase().includes(pairFilter);
+                const matchesSetup = !setupFilter || String(t.setup || "").toLowerCase().includes(setupFilter);
+                const matchesSession = !sessionFilter || String(t.session || "") === sessionFilter;
+                return matchesPair && matchesSetup && matchesSession;
+            });
+        }
 
-            if (acc) {
-                const prefix = `${document.getElementById('yearFilter').value}-${document.getElementById('monthFilter').value}`;
-                acc.trades.forEach(trade => {
-                    const val = parseFloat(trade.pnl);
-                    const withdrawRow = isWithdrawEntry(trade);
-                    if (!isNaN(val)) {
-                        if (trade.date === todayStr) todaysPnl += val;
-                        if (trade.date && trade.date.startsWith(prefix)) {
-                            totalPnl += val;
-                            if (!withdrawRow) {
-                                totalTrades++;
-                                if (val > 0) { wins++; grossWin += val; if (val > maxWin) maxWin = val; }
-                                else if (val < 0) { const valLoss = Math.abs(val); grossLoss += valLoss; if (valLoss > maxLoss) maxLoss = valLoss; }
-                            }
-                        }
+        function renderDashboard() {
+            const startBal = Number(state.startingBalance) || 0;
+            const today = todayStr();
+            const visibleTrades = getFilteredTrades();
+
+            let netPnl = 0;
+            let todayPnl = 0;
+            let tradeCount = 0;
+            let wins = 0;
+            let grossWin = 0;
+            let grossLoss = 0;
+
+            const labels = ["Start"];
+            const values = [startBal];
+            let running = startBal;
+
+            const tbody = document.getElementById("tradesBody");
+            tbody.innerHTML = "";
+
+            visibleTrades.forEach((t) => {
+                const realIndex = state.trades.indexOf(t);
+                const pnl = Number(t.pnl) || 0;
+                const isWithdraw = t.session === "Withdraw" || String(t.pair).toUpperCase() === "WITHDRAW";
+
+                netPnl += pnl;
+                if (t.date === today) todayPnl += pnl;
+                running += pnl;
+                labels.push(t.date || `#${realIndex + 1}`);
+                values.push(running);
+
+                if (!isWithdraw) {
+                    tradeCount++;
+                    if (pnl > 0) {
+                        wins++;
+                        grossWin += pnl;
+                    } else if (pnl < 0) {
+                        grossLoss += Math.abs(pnl);
                     }
-                });
+                }
 
-                let monthCumulative = startingCapital;
-                acc.trades.forEach(trade => {
-                    if (trade.date && trade.date.startsWith(prefix)) {
-                        monthCumulative += (parseFloat(trade.pnl) || 0);
-                        const tag = isWithdrawEntry(trade) ? " (W)" : "";
-                        equityData.push(monthCumulative);
-                        labels.push(formatDateToDMY(trade.date) + tag);
-                    }
-                });
-            }
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${t.date || ""}</td>
+                    <td>${t.session || "New York"}</td>
+                    <td>${t.pair || ""}</td>
+                    <td>${t.side || ""}</td>
+                    <td style="color:${pnl >= 0 ? "#34d399" : "#f43f5e"};font-weight:700;">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}</td>
+                    <td>${t.mindset || "-"}</td>
+                    <td>${t.setup || "-"}</td>
+                    <td><button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px;">Delete</button></td>
+                `;
+                tr.querySelector("button").addEventListener("click", () => deleteTrade(realIndex));
+                tbody.appendChild(tr);
+            });
 
-            let allTimePnl = 0;
-            if (acc) acc.trades.forEach(t => allTimePnl += (parseFloat(t.pnl) || 0));
+            const winRate = tradeCount > 0 ? ((wins / tradeCount) * 100).toFixed(1) : "0.0";
+            const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? grossWin.toFixed(2) : "0.00");
+            const currentBal = startBal + netPnl;
 
-            document.getElementById('winRateDisplay').innerText = (totalTrades > 0 ? ((wins / totalTrades) * 100).toFixed(1) : 0) + '%';
-            document.getElementById('totalPnlDisplay').innerText = currency + totalPnl.toLocaleString();
-            document.getElementById('largestWinDisplay').innerText = currency + maxWin.toLocaleString();
-            document.getElementById('largestLossDisplay').innerText = currency + maxLoss.toLocaleString();
-            document.getElementById('totalTradesDisplay').innerText = totalTrades;
-            document.getElementById('profitFactorDisplay').innerText = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? grossWin.toFixed(2) : '0.0');
-            document.getElementById('currentBalanceDisplay').innerText = currency + (startingCapital + allTimePnl).toLocaleString();
+            document.getElementById("statStart").textContent = `$${startBal.toFixed(2)}`;
+            document.getElementById("statBalance").textContent = `$${currentBal.toFixed(2)}`;
+            document.getElementById("statToday").textContent = `${todayPnl >= 0 ? "+" : ""}$${todayPnl.toFixed(2)}`;
+            document.getElementById("statToday").style.color = todayPnl >= 0 ? "#34d399" : "#f43f5e";
+            document.getElementById("statWinRate").textContent = `${winRate}%`;
+            document.getElementById("statCount").textContent = String(tradeCount);
+            document.getElementById("statPf").textContent = pf;
 
-            const tpEl = document.getElementById('todaysPnlDisplay');
-            tpEl.innerText = (todaysPnl >= 0 ? '+' : '') + currency + todaysPnl.toLocaleString();
-            tpEl.style.color = todaysPnl >= 0 ? '#34d399' : '#f43f5e';
-
-            if (equityChart) {
-                equityChart.data.labels = labels;
-                equityChart.data.datasets[0].data = equityData;
-                equityChart.update();
+            if (chartInstance) {
+                chartInstance.data.labels = labels;
+                chartInstance.data.datasets[0].data = values;
+                chartInstance.update();
             }
         }
+
+        async function deleteTrade(index) {
+            const target = state.trades[index];
+            if (!target) return;
+
+            if (state.mode === "user" && sb && target.id) {
+                await sb.from("trades").delete().eq("id", target.id).eq("user_id", state.user.id);
+            }
+
+            state.trades.splice(index, 1);
+            if (state.mode === "demo") saveDemoSnapshot();
+            renderDashboard();
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            cleanupOldDemoSessions();
+            switchTab("signin");
+            updateCalc();
+
+            document.getElementById("showSignInBtn").addEventListener("click", () => switchTab("signin"));
+            document.getElementById("showSignUpBtn").addEventListener("click", () => switchTab("signup"));
+            document.getElementById("demoFromSignInBtn").addEventListener("click", openDemoModal);
+            document.getElementById("demoFromSignUpBtn").addEventListener("click", openDemoModal);
+            document.getElementById("closeDemoModalBtn").addEventListener("click", closeDemoModal);
+            document.getElementById("cancelDemoBtn").addEventListener("click", closeDemoModal);
+
+            document.getElementById("forgotPasswordBtn").addEventListener("click", openForgotModal);
+            document.getElementById("closeForgotModalBtn").addEventListener("click", closeForgotModal);
+            document.getElementById("cancelForgotBtn").addEventListener("click", closeForgotModal);
+
+            document.getElementById("authSupportBtnIn").addEventListener("click", openQuickSupportModal);
+            document.getElementById("authSupportBtnUp").addEventListener("click", openQuickSupportModal);
+            document.getElementById("closeQuickSupportBtn").addEventListener("click", closeQuickSupportModal);
+            document.getElementById("doneQuickSupportBtn").addEventListener("click", closeQuickSupportModal);
+
+            document.getElementById("forgotForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                clearBoxMessage("forgotStatusBox");
+                const email = document.getElementById("forgotEmail").value.trim();
+                if (!sb) {
+                    setBoxMessage("forgotStatusBox", `Unable to send reset link right now. Please try a new Gmail or ${SUPPORT_INSTRUCTION}`, true);
+                    return;
+                }
+                const btn = document.getElementById("forgotSubmitBtn");
+                btn.disabled = true;
+                const { error } = await sb.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin + window.location.pathname
+                });
+                btn.disabled = false;
+                if (error) {
+                    setBoxMessage("forgotStatusBox", `Reset failed. Please try a new Gmail or ${SUPPORT_INSTRUCTION}`, true);
+                    return;
+                }
+                setBoxMessage("forgotStatusBox", `Reset link sent to ${email}. If you do not receive it in your Gmail, please try a new Gmail or ${SUPPORT_INSTRUCTION}`, false);
+            });
+
+            document.getElementById("filterPair").addEventListener("input", renderDashboard);
+            document.getElementById("filterSetup").addEventListener("input", renderDashboard);
+            document.getElementById("filterSession").addEventListener("change", renderDashboard);
+            document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+                document.getElementById("filterPair").value = "";
+                document.getElementById("filterSetup").value = "";
+                document.getElementById("filterSession").value = "";
+                renderDashboard();
+            });
+
+            document.getElementById("openCalcBtn").addEventListener("click", () => {
+                document.getElementById("calcBal").value = state.startingBalance || 1000;
+                updateCalc();
+                document.getElementById("calcModal").classList.remove("hidden");
+            });
+            document.getElementById("closeCalcModalBtn").addEventListener("click", () => {
+                document.getElementById("calcModal").classList.add("hidden");
+            });
+            document.getElementById("calcBal").addEventListener("input", updateCalc);
+            document.getElementById("calcRisk").addEventListener("input", updateCalc);
+            document.getElementById("calcSl").addEventListener("input", updateCalc);
+
+            document.getElementById("openToolsBtn").addEventListener("click", () => {
+                document.getElementById("toolsModal").classList.remove("hidden");
+            });
+            document.getElementById("closeToolsModalBtn").addEventListener("click", () => {
+                document.getElementById("toolsModal").classList.add("hidden");
+            });
+
+            document.getElementById("openWithdrawBtn").addEventListener("click", () => {
+                document.getElementById("withdrawDate").value = todayStr();
+                document.getElementById("withdrawAmount").value = "";
+                document.getElementById("withdrawNote").value = "";
+                document.getElementById("withdrawModal").classList.remove("hidden");
+            });
+            document.getElementById("closeWithdrawModalBtn").addEventListener("click", () => {
+                document.getElementById("withdrawModal").classList.add("hidden");
+            });
+            document.getElementById("cancelWithdrawBtn").addEventListener("click", () => {
+                document.getElementById("withdrawModal").classList.add("hidden");
+            });
+
+            document.getElementById("withdrawForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const date = document.getElementById("withdrawDate").value;
+                const amt = parseFloat(document.getElementById("withdrawAmount").value);
+                const note = document.getElementById("withdrawNote").value.trim() || "Withdraw";
+                if (!date || isNaN(amt) || amt <= 0) return;
+
+                const entry = {
+                    id: null,
+                    date,
+                    session: "Withdraw",
+                    pair: "WITHDRAW",
+                    side: "SELL",
+                    pnl: -Math.abs(amt),
+                    mindset: "Payout",
+                    setup: note
+                };
+
+                if (state.mode === "user" && sb && state.user) {
+                    const { data, error } = await sb.from("trades").insert({
+                        user_id: state.user.id,
+                        trade_date: entry.date,
+                        session: entry.session,
+                        pair: entry.pair,
+                        trade_type: entry.side,
+                        pnl: entry.pnl,
+                        mindset: entry.mindset,
+                        setup: entry.setup
+                    }).select("id").single();
+                    if (!error && data) entry.id = data.id;
+                }
+
+                state.trades.push(entry);
+                if (state.mode === "demo") saveDemoSnapshot();
+                document.getElementById("withdrawModal").classList.add("hidden");
+                renderDashboard();
+            });
+
+            document.getElementById("signInForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                clearBoxMessage("authStatusBox");
+                const email = document.getElementById("signInEmail").value.trim();
+                const password = document.getElementById("signInPassword").value;
+                if (!sb) {
+                    setBoxMessage("authStatusBox", `Login unavailable right now. ${SUPPORT_INSTRUCTION}`, true);
+                    return;
+                }
+                const btn = document.getElementById("signInSubmitBtn");
+                btn.disabled = true;
+                const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                btn.disabled = false;
+                if (error) {
+                    setBoxMessage("authStatusBox", `Invalid login details. If you did not receive your Gmail or OTP, please sign up with a new Gmail or ${SUPPORT_INSTRUCTION}`, true);
+                    return;
+                }
+                if (data.user) {
+                    await loadUserTrades(data.user);
+                }
+            });
+
+            document.getElementById("signUpForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                clearBoxMessage("authStatusBox");
+                const email = document.getElementById("signUpEmail").value.trim();
+                const password = document.getElementById("signUpPassword").value;
+                if (!sb) {
+                    setBoxMessage("authStatusBox", `Sign up unavailable right now. Please try a new Gmail or ${SUPPORT_INSTRUCTION}`, true);
+                    return;
+                }
+                const btn = document.getElementById("signUpSubmitBtn");
+                btn.disabled = true;
+                const { data, error } = await sb.auth.signUp({
+                    email,
+                    password,
+                    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+                });
+                btn.disabled = false;
+                if (error) {
+                    setBoxMessage("authStatusBox", `Sign up could not be completed. Please try a new Gmail or ${SUPPORT_INSTRUCTION}`, true);
+                    return;
+                }
+                if (data.user && data.session) {
+                    await loadUserTrades(data.user);
+                    return;
+                }
+                const loginRes = await sb.auth.signInWithPassword({ email, password });
+                if (!loginRes.error && loginRes.data && loginRes.data.user) {
+                    await loadUserTrades(loginRes.data.user);
+                    return;
+                }
+                setBoxMessage("authStatusBox", `Account created. You can now sign in with your email and password. If you did not receive your Gmail or OTP, please try a new Gmail or ${SUPPORT_INSTRUCTION}`, false);
+            });
+
+            document.getElementById("demoForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                cleanupOldDemoSessions();
+                const name = document.getElementById("demoNameInput").value.trim();
+                const bal = parseFloat(document.getElementById("demoBalanceInput").value);
+                if (!name || isNaN(bal) || bal <= 0) return;
+
+                const day = todayStr();
+                const id = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+                state = {
+                    mode: "demo",
+                    user: null,
+                    demoSession: { id, name, day },
+                    startingBalance: bal,
+                    trades: []
+                };
+
+                document.getElementById("sessionLabel").textContent = `Demo: ${name} (${day})`;
+                saveDemoSnapshot();
+                showDashboard();
+            });
+
+            document.getElementById("openTradeBtn").addEventListener("click", () => {
+                document.getElementById("tradeDate").value = todayStr();
+                document.getElementById("tradeSession").value = "New York";
+                document.getElementById("tradePair").value = "";
+                document.getElementById("tradeSide").value = "BUY";
+                document.getElementById("tradePnl").value = "";
+                document.getElementById("tradeMindset").value = "Disciplined";
+                document.getElementById("tradeSetup").value = "";
+                document.getElementById("tradeModal").classList.remove("hidden");
+            });
+
+            document.getElementById("closeTradeModalBtn").addEventListener("click", () => {
+                document.getElementById("tradeModal").classList.add("hidden");
+            });
+            document.getElementById("cancelTradeBtn").addEventListener("click", () => {
+                document.getElementById("tradeModal").classList.add("hidden");
+            });
+
+            document.getElementById("tradeForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const date = document.getElementById("tradeDate").value;
+                const session = document.getElementById("tradeSession").value;
+                const pair = document.getElementById("tradePair").value.trim().toUpperCase();
+                const side = document.getElementById("tradeSide").value;
+                const pnl = parseFloat(document.getElementById("tradePnl").value);
+                const mindset = document.getElementById("tradeMindset").value.trim();
+                const setup = document.getElementById("tradeSetup").value.trim();
+
+                if (!date || !pair || isNaN(pnl)) return;
+
+                const newTrade = { id: null, date, session, pair, side, pnl, mindset, setup };
+
+                if (state.mode === "user" && sb && state.user) {
+                    const { data, error } = await sb.from("trades").insert({
+                        user_id: state.user.id,
+                        trade_date: date,
+                        session,
+                        pair,
+                        trade_type: side,
+                        pnl,
+                        mindset,
+                        setup
+                    }).select("id").single();
+                    if (!error && data) newTrade.id = data.id;
+                }
+
+                state.trades.push(newTrade);
+                if (state.mode === "demo") saveDemoSnapshot();
+                document.getElementById("tradeModal").classList.add("hidden");
+                renderDashboard();
+            });
+
+            document.getElementById("exitBtn").addEventListener("click", async () => {
+                if (state.mode === "demo") {
+                    removeDemoSnapshot();
+                } else if (state.mode === "user" && sb) {
+                    await sb.auth.signOut();
+                }
+                showAuthOnly();
+            });
+
+            if (sb) {
+                const { data: { session } } = await sb.auth.getSession();
+                if (session && session.user) {
+                    await loadUserTrades(session.user);
+                } else {
+                    showAuthOnly();
+                }
+            } else {
+                showAuthOnly();
+            }
+        });
     </script>
 </body>
 </html>
