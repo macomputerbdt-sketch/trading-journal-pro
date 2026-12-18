@@ -522,9 +522,13 @@
                 <button type="button" id="depositBtn" class="btn btn-blue">Deposit</button>
                 <button type="button" id="openWithdrawBtn" class="btn btn-amber">Withdraw</button>
                 <button type="button" id="exportCsvBtn" class="btn btn-dark">Export CSV</button>
-                <button type="button" id="openTradeBtn" class="btn btn-green">+ Add Trade</button>
                 <button type="button" id="exitBtn" class="btn btn-red">Exit</button>
             </div>
+        </div>
+        <div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:center;">
+            <div style="min-width:220px;"><label for="accountSelect">My Account</label><select id="accountSelect"></select></div>
+            <button type="button" id="newAccountBtn" class="btn btn-dark">+ New Account</button>
+            <button type="button" id="openTradeBtn" class="btn btn-green" style="font-size:20px;font-weight:800;padding:16px 44px;border-radius:14px;">+ Add Trade</button>
         </div>
 
         <!-- FILTERS -->
@@ -625,6 +629,11 @@
         const SUPABASE_URL = "https://ufrtcffrmbcgtpnzkjkl.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable__dSiFh-P6XZ66OBPxwyi5w_CYdtkAhj";
         const SUPPORT_INSTRUCTION = "Please use the Support button next to the login button to contact us.";
+        // Capture recovery BEFORE creating the Supabase client: the client
+        // reads the reset tokens from the URL hash and then clears the hash,
+        // so checking location.hash later (e.g. on DOMContentLoaded) misses it
+        // and the user lands straight on the dashboard with no password box.
+        const IS_PASSWORD_RECOVERY = /type=recovery/.test(window.location.hash) || /type=recovery/.test(window.location.search);
         const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
         const DEMO_KEY_PREFIX = "ptj_demo_v6_";
@@ -633,7 +642,9 @@
             user: null,
             demoSession: null,
             startingBalance: 1000,
-            trades: []
+            trades: [],
+            accounts: [],
+            accountId: null
         };
         let chartInstance = null;
 
@@ -827,7 +838,7 @@
             if (sb) {
                 const { data, error } = await sb
                     .from("trades")
-                    .select("id, trade_date, session, pair, trade_type, pnl, mindset, setup")
+                    .select("id, trade_date, session, pair, trade_type, pnl, mindset, setup, account_id")
                     .eq("user_id", user.id)
                     .order("trade_date", { ascending: true });
 
@@ -840,19 +851,43 @@
                         side: row.trade_type,
                         pnl: Number(row.pnl) || 0,
                         mindset: row.mindset || "",
-                        setup: row.setup || ""
+                        setup: row.setup || "", account_id: row.account_id || null
                     }));
                 }
             }
+            state.accounts = [];
+            if (sb) {
+                const { data: accs } = await sb.from("accounts").select("id,name,starting_balance").eq("user_id", user.id).order("created_at",{ascending:true});
+                if (Array.isArray(accs)) state.accounts = accs;
+                if (!state.accounts.length) {
+                    const { data: created } = await sb.from("accounts").insert({user_id:user.id,name:"Main Account",starting_balance:state.startingBalance}).select("id,name,starting_balance").single();
+                    if (created) state.accounts=[created];
+                }
+                // attach legacy trades (no account) to first account
+                if (state.accounts.length && state.trades.some(t=>!t.account_id)) {
+                    await sb.from("trades").update({account_id:state.accounts[0].id}).eq("user_id",user.id).is("account_id",null);
+                    accountTrades().forEach(t=>{ if(!t.account_id) t.account_id=state.accounts[0].id; });
+                }
+            }
+            state.accountId = state.accounts.length ? state.accounts[0].id : null;
+            renderAccountSelect();
             showDashboard();
         }
+        function currentAccount(){ return state.accounts.find(a=>a.id===state.accountId) || null; }
+        function renderAccountSelect(){
+            const sel=document.getElementById("accountSelect"); if(!sel) return;
+            sel.innerHTML = state.accounts.length ? state.accounts.map(a=>`<option value="${a.id}">${escapeHtml(a.name)} ($${Number(a.starting_balance)||0})</option>`).join("") : `<option value="">Main Account</option>`;
+            if(state.accountId) sel.value=state.accountId;
+            const acc=currentAccount(); if(acc) state.startingBalance=Number(acc.starting_balance)||0;
+        }
+        function accountTrades(){ return state.accountId ? state.trades.filter(t=>t.account_id===state.accountId) : state.trades; }
 
         function getFilteredTrades() {
             const pairFilter = (document.getElementById("filterPair").value || "").trim().toUpperCase();
             const setupFilter = (document.getElementById("filterSetup").value || "").trim().toLowerCase();
             const sessionFilter = document.getElementById("filterSession").value || "";
 
-            return state.trades.filter(t => {
+            return accountTrades().filter(t => {
                 const matchesPair = !pairFilter || String(t.pair || "").toUpperCase().includes(pairFilter);
                 const matchesSetup = !setupFilter || String(t.setup || "").toLowerCase().includes(setupFilter);
                 const matchesSession = !sessionFilter || String(t.session || "") === sessionFilter;
@@ -1001,12 +1036,13 @@
                 switchTab("signup");
                 document.getElementById("get-started").scrollIntoView({ behavior: "smooth" });
             });
-            document.getElementById("setStartBalBtn").addEventListener("click", () => {
+            document.getElementById("setStartBalBtn").addEventListener("click", async () => {
                 const val = prompt("Enter your starting balance ($):", state.startingBalance || 1000);
                 if (val === null) return;
                 const num = parseFloat(val);
                 if (isNaN(num) || num < 0) { alert("Please enter a valid amount."); return; }
                 state.startingBalance = num;
+                const acc=currentAccount(); if(acc){ acc.starting_balance=num; if(sb&&state.user) await sb.from("accounts").update({starting_balance:num}).eq("id",acc.id).eq("user_id",state.user.id); renderAccountSelect(); }
                 if (state.mode === "user" && state.user) {
                     localStorage.setItem("ptj_start_" + state.user.id, String(num));
                     if (sb) sb.auth.updateUser({ data: { starting_balance: num } });
@@ -1113,7 +1149,7 @@
 
                 if (state.mode === "user" && sb && state.user) {
                     const { data, error } = await sb.from("trades").insert({
-                        user_id: state.user.id,
+                        user_id: state.user.id, account_id: state.accountId,
                         trade_date: entry.date,
                         session: entry.session,
                         pair: entry.pair,
@@ -1122,7 +1158,7 @@
                         mindset: entry.mindset,
                         setup: entry.setup
                     }).select("id").single();
-                    if (!error && data) entry.id = data.id;
+                    if (error) { showToast('Could NOT be saved: '+error.message, true); return; } if (data) { entry.id=data.id; entry.account_id=state.accountId; }
                 }
 
                 state.trades.push(entry);
@@ -1221,6 +1257,16 @@
                 showDashboard();
             });
 
+            document.getElementById("accountSelect").addEventListener("change", (e)=>{ state.accountId=e.target.value||null; renderAccountSelect(); renderDashboard(); });
+            document.getElementById("newAccountBtn").addEventListener("click", async ()=>{
+                if(state.mode!=="user"||!sb||!state.user){ showToast("Please sign in to create accounts.",true); return; }
+                const name=prompt("Account name (example: 5000 Taka Account):",""); if(!name) return;
+                const bal=parseFloat(prompt("Starting balance for this account ($):","1000")); if(isNaN(bal)||bal<0){ showToast("Please enter a valid amount.",true); return; }
+                const {data,error}=await sb.from("accounts").insert({user_id:state.user.id,name:name.trim(),starting_balance:bal}).select("id,name,starting_balance").single();
+                if(error){ showToast("Account could not be created: "+error.message,true); return; }
+                state.accounts.push(data); state.accountId=data.id; renderAccountSelect(); renderDashboard();
+                showToast("New account created: "+data.name,false);
+            });
             document.getElementById("openTradeBtn").addEventListener("click", () => {
                 document.getElementById("tradeDate").value = todayStr();
                 document.getElementById("tradeSession").value = "New York";
@@ -1255,7 +1301,7 @@
 
                 if (state.mode === "user" && sb && state.user) {
                     const { data, error } = await sb.from("trades").insert({
-                        user_id: state.user.id,
+                        user_id: state.user.id, account_id: state.accountId,
                         trade_date: date,
                         session,
                         pair,
@@ -1264,7 +1310,7 @@
                         mindset,
                         setup
                     }).select("id").single();
-                    if (!error && data) newTrade.id = data.id;
+                    if (error) { showToast('Trade could NOT be saved: '+error.message, true); return; } if (data) { newTrade.id=data.id; newTrade.account_id=state.accountId; showToast('Trade saved successfully.', false); }
                 }
 
                 state.trades.push(newTrade);
@@ -1290,10 +1336,10 @@
                 const entry = { id: null, date: todayStr(), session: "Deposit", pair: "DEPOSIT", side: "BUY", pnl: amt, mindset: "", setup: "Deposit" };
                 if (state.mode === "user" && sb && state.user) {
                     const { data, error } = await sb.from("trades").insert({
-                        user_id: state.user.id, trade_date: entry.date, session: entry.session,
+                        user_id: state.user.id, account_id: state.accountId, trade_date: entry.date, session: entry.session,
                         pair: entry.pair, trade_type: entry.side, pnl: entry.pnl, mindset: "", setup: entry.setup
                     }).select("id").single();
-                    if (!error && data) entry.id = data.id;
+                    if (error) { showToast('Could NOT be saved: '+error.message, true); return; } if (data) { entry.id=data.id; entry.account_id=state.accountId; }
                 }
                 state.trades.push(entry);
                 if (state.mode === "demo") saveDemoSnapshot();
@@ -1309,7 +1355,15 @@
                 showAuthOnly();
             });
 
-            const isRecovery = /type=recovery/.test(window.location.hash) || /type=recovery/.test(window.location.search);
+            const isRecovery = IS_PASSWORD_RECOVERY;
+            if (sb) {
+                sb.auth.onAuthStateChange((event) => {
+                    if (event === "PASSWORD_RECOVERY") {
+                        showAuthOnly();
+                        document.getElementById("newPassModal").classList.remove("hidden");
+                    }
+                });
+            }
             if (sb && isRecovery) {
                 showAuthOnly();
                 document.getElementById("newPassModal").classList.remove("hidden");
