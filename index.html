@@ -507,7 +507,9 @@
                 <button type="button" id="setStartBalBtn" class="btn btn-dark">Starting Balance</button>
                 <button type="button" id="openCalcBtn" class="btn btn-dark">Risk Calculator</button>
                 <button type="button" id="openToolsBtn" class="btn btn-dark">Referrals & Support</button>
+                <button type="button" id="depositBtn" class="btn btn-blue">Deposit</button>
                 <button type="button" id="openWithdrawBtn" class="btn btn-amber">Withdraw</button>
+                <button type="button" id="exportCsvBtn" class="btn btn-dark">Export CSV</button>
                 <button type="button" id="openTradeBtn" class="btn btn-green">+ Add Trade</button>
                 <button type="button" id="exitBtn" class="btn btn-red">Exit</button>
             </div>
@@ -533,6 +535,7 @@
                     <option value="Tokyo">Tokyo</option>
                     <option value="Sydney">Sydney</option>
                     <option value="Withdraw">Withdraw</option>
+                    <option value="Deposit">Deposit</option>
                 </select>
             </div>
             <button type="button" id="resetFiltersBtn" class="btn btn-dark">Reset Filters</button>
@@ -562,6 +565,18 @@
             <div class="card" style="margin-bottom: 0;">
                 <div style="font-size: 11px; color: #94a3b8;">Profit Factor</div>
                 <div id="statPf" style="font-size: 18px; font-weight: 700; color: #c084fc; margin-top: 4px;">0.00</div>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <div style="font-size: 11px; color: #94a3b8;">This Month P&amp;L</div>
+                <div id="statMonth" style="font-size: 18px; font-weight: 700; margin-top: 4px;">$0.00</div>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <div style="font-size: 11px; color: #94a3b8;">Best Trade</div>
+                <div id="statBest" style="font-size: 18px; font-weight: 700; color: #34d399; margin-top: 4px;">$0.00</div>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <div style="font-size: 11px; color: #94a3b8;">Worst Trade</div>
+                <div id="statWorst" style="font-size: 18px; font-weight: 700; color: #f43f5e; margin-top: 4px;">$0.00</div>
             </div>
         </div>
 
@@ -842,6 +857,10 @@
             let wins = 0;
             let grossWin = 0;
             let grossLoss = 0;
+            let monthPnl = 0;
+            let best = null;
+            let worst = null;
+            const monthPrefix = today.slice(0, 7);
 
             const labels = ["Start"];
             const values = [startBal];
@@ -853,7 +872,7 @@
             visibleTrades.forEach((t) => {
                 const realIndex = state.trades.indexOf(t);
                 const pnl = Number(t.pnl) || 0;
-                const isWithdraw = t.session === "Withdraw" || String(t.pair).toUpperCase() === "WITHDRAW";
+                const isWithdraw = t.session === "Withdraw" || t.session === "Deposit" || String(t.pair).toUpperCase() === "WITHDRAW" || String(t.pair).toUpperCase() === "DEPOSIT";
 
                 netPnl += pnl;
                 if (t.date === today) todayPnl += pnl;
@@ -862,6 +881,9 @@
                 values.push(running);
 
                 if (!isWithdraw) {
+                    if (String(t.date || "").startsWith(monthPrefix)) monthPnl += pnl;
+                    if (best === null || pnl > best) best = pnl;
+                    if (worst === null || pnl < worst) worst = pnl;
                     tradeCount++;
                     if (pnl > 0) {
                         wins++;
@@ -874,15 +896,16 @@
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
                     <td>${escapeHtml(t.date || "")}</td>
-                    <td>${t.session || "New York"}</td>
+                    <td>${escapeHtml(t.session || "New York")}</td>
                     <td>${escapeHtml(t.pair || "")}</td>
                     <td>${escapeHtml(t.side || "")}</td>
                     <td style="color:${pnl >= 0 ? "#34d399" : "#f43f5e"};font-weight:700;">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}</td>
-                    <td>${t.mindset || "-"}</td>
-                    <td>${t.setup || "-"}</td>
-                    <td><button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px;">Delete</button></td>
+                    <td>${escapeHtml(t.mindset || "-")}</td>
+                    <td>${escapeHtml(t.setup || "-")}</td>
+                    <td style="white-space:nowrap;"><button type="button" class="edit-btn btn btn-dark" style="padding:4px 8px;font-size:11px;">Edit</button> <button type="button" class="del-btn btn btn-red" style="padding:4px 8px;font-size:11px;">Delete</button></td>
                 `;
-                tr.querySelector("button").addEventListener("click", () => deleteTrade(realIndex));
+                tr.querySelector(".del-btn").addEventListener("click", () => deleteTrade(realIndex));
+                tr.querySelector(".edit-btn").addEventListener("click", () => editTrade(realIndex));
                 tbody.appendChild(tr);
             });
 
@@ -897,12 +920,47 @@
             document.getElementById("statWinRate").textContent = `${winRate}%`;
             document.getElementById("statCount").textContent = String(tradeCount);
             document.getElementById("statPf").textContent = pf;
+            document.getElementById("statMonth").textContent = `${monthPnl >= 0 ? "+" : ""}$${monthPnl.toFixed(2)}`;
+            document.getElementById("statMonth").style.color = monthPnl >= 0 ? "#34d399" : "#f43f5e";
+            document.getElementById("statBest").textContent = best === null ? "$0.00" : `+$${best.toFixed(2)}`;
+            document.getElementById("statWorst").textContent = worst === null ? "$0.00" : `${worst < 0 ? "-" : "+"}$${Math.abs(worst).toFixed(2)}`;
 
             if (chartInstance) {
                 chartInstance.data.labels = labels;
                 chartInstance.data.datasets[0].data = values;
                 chartInstance.update();
             }
+        }
+
+        async function editTrade(index) {
+            const t = state.trades[index];
+            if (!t) return;
+            const pnlVal = prompt("Edit net P&L ($):", t.pnl);
+            if (pnlVal === null) return;
+            const pnl = parseFloat(pnlVal);
+            if (isNaN(pnl)) { alert("Please enter a valid amount."); return; }
+            const setupVal = prompt("Edit setup / strategy:", t.setup || "");
+            if (setupVal === null) return;
+            t.pnl = pnl;
+            t.setup = setupVal.trim();
+            if (state.mode === "user" && sb && t.id) {
+                await sb.from("trades").update({ pnl: t.pnl, setup: t.setup }).eq("id", t.id).eq("user_id", state.user.id);
+            }
+            if (state.mode === "demo") saveDemoSnapshot();
+            renderDashboard();
+        }
+
+        function exportCsv() {
+            const rows = [["Date","Session","Pair","Side","Net P&L","Mindset","Setup"]];
+            state.trades.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))).forEach(t=>{
+                rows.push([t.date||"",t.session||"",t.pair||"",t.side||"",Number(t.pnl)||0,t.mindset||"",t.setup||""]);
+            });
+            const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+            a.download = "pro-trading-journal.csv";
+            a.click();
+            URL.revokeObjectURL(a.href);
         }
 
         async function deleteTrade(index) {
@@ -1201,6 +1259,25 @@
                 state.trades.push(newTrade);
                 if (state.mode === "demo") saveDemoSnapshot();
                 document.getElementById("tradeModal").classList.add("hidden");
+                renderDashboard();
+            });
+
+            document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+            document.getElementById("depositBtn").addEventListener("click", async () => {
+                const val = prompt("Deposit amount ($):", "");
+                if (val === null) return;
+                const amt = parseFloat(val);
+                if (isNaN(amt) || amt <= 0) { alert("Please enter a valid amount."); return; }
+                const entry = { id: null, date: todayStr(), session: "Deposit", pair: "DEPOSIT", side: "BUY", pnl: amt, mindset: "", setup: "Deposit" };
+                if (state.mode === "user" && sb && state.user) {
+                    const { data, error } = await sb.from("trades").insert({
+                        user_id: state.user.id, trade_date: entry.date, session: entry.session,
+                        pair: entry.pair, trade_type: entry.side, pnl: entry.pnl, mindset: "", setup: entry.setup
+                    }).select("id").single();
+                    if (!error && data) entry.id = data.id;
+                }
+                state.trades.push(entry);
+                if (state.mode === "demo") saveDemoSnapshot();
                 renderDashboard();
             });
 
