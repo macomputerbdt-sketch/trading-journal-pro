@@ -3,7 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pro Trading Journal</title>
+    <title>Pro Trading Journal — Free Trading Journal, Equity Curve &amp; Risk Calculator</title>
+    <meta name="description" content="Pro Trading Journal is a free online trading journal for forex, gold, indices and crypto traders. Log every trade, track win rate, profit factor and your equity curve, review mindset and setups, and size positions with a built-in risk calculator. Try the demo — no account needed.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://tradingjournal.online/">
+    <meta name="theme-color" content="#020617">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Pro Trading Journal">
+    <meta property="og:title" content="Pro Trading Journal — Track Every Trade. Trade With Discipline.">
+    <meta property="og:description" content="Free trading journal with equity curve, win rate, profit factor, mindset tracking and a risk calculator. Try the demo — no account needed.">
+    <meta property="og:url" content="https://tradingjournal.online/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Pro Trading Journal — Free Trading Journal &amp; Risk Calculator">
+    <meta name="twitter:description" content="Log every trade, see your equity curve, win rate and profit factor, and review your mindset. Free demo, no account needed.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23020617'/%3E%3Cpolyline points='15,75 38,55 55,65 85,25' fill='none' stroke='%2334d399' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebApplication","name":"Pro Trading Journal","url":"https://tradingjournal.online/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Free online trading journal with equity curve, win rate, profit factor, mindset tracking and a risk calculator.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+    </script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         body { background: #020617; color: #f8fafc; min-height: 100vh; padding: 14px; }
@@ -51,6 +67,45 @@
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th, td { padding: 9px 10px; border-bottom: 1px solid #1e293b; text-align: left; }
         th { color: #94a3b8; font-weight: 600; }
+
+        /* Landing page */
+        .landing { max-width: 1180px; margin: 0 auto; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 2px 22px; flex-wrap: wrap; }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 19px; color: #f8fafc; text-decoration: none; }
+        .logo-mark { width: 36px; height: 36px; border-radius: 9px; background: #0f172a; border: 1px solid #1e293b; display: flex; align-items: center; justify-content: center; color: #34d399; font-size: 18px; }
+        .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+        .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .nav-links a:hover { color: #34d399; }
+        .hero { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; padding: 18px 0 34px; }
+        @media (min-width: 960px) { .hero { grid-template-columns: 1.15fr 0.85fr; } }
+        .eyebrow { display: inline-block; color: #34d399; border: 1px solid rgba(52,211,153,0.4); background: rgba(16,185,129,0.1); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 16px; }
+        .hero h1 { font-size: 38px; line-height: 1.12; font-weight: 900; margin-bottom: 16px; }
+        @media (min-width: 768px) { .hero h1 { font-size: 52px; } }
+        .hero h1 .accent { color: #34d399; }
+        .hero .lead { color: #cbd5e1; font-size: 17px; line-height: 1.65; margin-bottom: 22px; max-width: 620px; }
+        .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+        .btn-lg { padding: 14px 24px; font-size: 15px; border-radius: 10px; }
+        .hero-note { color: #94a3b8; font-size: 13px; }
+        .auth-section { display: flex; justify-content: center; }
+        .auth-section .modal-box { width: 100%; max-width: 460px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+        .section { padding: 34px 0; }
+        .section h2 { font-size: 28px; font-weight: 900; margin-bottom: 10px; }
+        .section .sub { color: #94a3b8; line-height: 1.65; max-width: 760px; margin-bottom: 22px; }
+        .feature-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+        @media (min-width: 700px) { .feature-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .feature-grid { grid-template-columns: repeat(3, 1fr); } }
+        .feature { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 20px; }
+        .feature .icon { font-size: 24px; margin-bottom: 10px; }
+        .feature h3 { font-size: 16px; margin-bottom: 8px; }
+        .feature p { color: #94a3b8; font-size: 14px; line-height: 1.6; }
+        .steps { display: grid; grid-template-columns: 1fr; gap: 14px; }
+        @media (min-width: 800px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+        .step-num { width: 34px; height: 34px; border-radius: 50%; background: #059669; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        details.faq { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; }
+        details.faq summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+        details.faq p { color: #94a3b8; font-size: 14px; line-height: 1.65; margin-top: 10px; }
+        .footer { border-top: 1px solid #1e293b; padding: 26px 0 10px; color: #94a3b8; font-size: 13px; line-height: 1.7; }
+        .footer a { color: #cbd5e1; }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
@@ -102,8 +157,33 @@
         <option value="Anxious">
     </datalist>
 
-    <!-- AUTH MODAL -->
-    <div id="authModal" class="modal-backdrop">
+
+    <!-- LANDING PAGE -->
+    <main id="landing" class="landing">
+        <header class="topbar">
+            <a class="logo" href="/"><span class="logo-mark">&#8599;</span> Pro Trading Journal</a>
+            <nav class="nav-links" aria-label="Main">
+                <a href="#features">Features</a>
+                <a href="#how">How it works</a>
+                <a href="#faq">FAQ</a>
+                <a href="#get-started">Sign In</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <div>
+                <span class="eyebrow">Free trading journal &middot; Demo needs no account</span>
+                <h1>Track every trade.<br>Trade with <span class="accent">discipline.</span></h1>
+                <p class="lead">Pro Trading Journal helps forex, gold, indices and crypto traders log every trade, see their equity curve, win rate and profit factor, and spot the mindset and setups behind their results — so each week of trading teaches you something.</p>
+                <div class="hero-ctas">
+                    <button type="button" id="landingDemoBtn" class="btn btn-amber btn-lg">Try the Free Demo</button>
+                    <button type="button" id="landingSignUpBtn" class="btn btn-green btn-lg">Create Free Account</button>
+                </div>
+                <p class="hero-note">No card required. The demo runs in your browser session only — create an account to save your journal.</p>
+            </div>
+            <div id="get-started">
+    <!-- AUTH CARD -->
+    <div id="authModal" class="auth-section">
         <div class="modal-box">
             <h1 class="brand-title">Pro Trading Journal</h1>
 
@@ -116,40 +196,85 @@
             <form id="signInForm" style="display: flex; flex-direction: column; gap: 12px;">
                 <div>
                     <label for="signInEmail">Gmail Address</label>
-                    <input type="email" id="signInEmail" required placeholder="trader@gmail.com">
+                    <input type="email" id="signInEmail" autocomplete="email" required placeholder="trader@gmail.com">
                 </div>
                 <div>
                     <label for="signInPassword">Password</label>
-                    <input type="password" id="signInPassword" required placeholder="Enter password">
+                    <input type="password" id="signInPassword" autocomplete="current-password" required placeholder="Enter password">
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <button type="button" id="forgotPasswordBtn" class="link-btn">Forgot Password?</button>
                     <button type="button" id="authSupportBtnIn" class="btn btn-dark support-mini-btn">Support</button>
                 </div>
                 <button type="submit" id="signInSubmitBtn" class="btn btn-green" style="width: 100%; padding: 11px;">Sign In</button>
-                <button type="button" id="demoFromSignInBtn" class="btn btn-amber" style="width: 100%; padding: 11px;">Demo</button>
+                <button type="button" id="demoFromSignInBtn" class="btn btn-amber" style="width: 100%; padding: 11px;">Try Free Demo — No Account Needed</button>
             </form>
 
             <!-- SIGN UP FORM -->
             <form id="signUpForm" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
                 <div>
                     <label for="signUpEmail">Gmail Address</label>
-                    <input type="email" id="signUpEmail" required placeholder="trader@gmail.com">
+                    <input type="email" id="signUpEmail" autocomplete="email" required placeholder="trader@gmail.com">
                 </div>
                 <div>
                     <label for="signUpPassword">Password (min 6 chars)</label>
-                    <input type="password" id="signUpPassword" minlength="6" required placeholder="Create password">
+                    <input type="password" id="signUpPassword" autocomplete="new-password" minlength="6" required placeholder="Create password">
                 </div>
                 <div style="display: flex; justify-content: flex-end; align-items: center;">
                     <button type="button" id="authSupportBtnUp" class="btn btn-dark support-mini-btn">Support</button>
                 </div>
                 <button type="submit" id="signUpSubmitBtn" class="btn btn-blue" style="width: 100%; padding: 11px;">Sign Up</button>
-                <button type="button" id="demoFromSignUpBtn" class="btn btn-amber" style="width: 100%; padding: 11px;">Demo</button>
+                <button type="button" id="demoFromSignUpBtn" class="btn btn-amber" style="width: 100%; padding: 11px;">Try Free Demo — No Account Needed</button>
             </form>
 
             <div id="authStatusBox" class="status-msg"></div>
         </div>
     </div>
+
+
+            </div>
+        </section>
+
+        <section id="features" class="section">
+            <h2>Everything you need to review your trading</h2>
+            <p class="sub">Most traders lose the same way twice because they never write it down. Pro Trading Journal turns every trade into evidence you can learn from.</p>
+            <div class="feature-grid">
+                <div class="feature"><div class="icon">&#128221;</div><h3>Fast trade logging</h3><p>Record date, session, pair, direction, net P&amp;L, mindset and strategy/setup in seconds — for USTEC, XAUUSD, forex pairs, crypto and more.</p></div>
+                <div class="feature"><div class="icon">&#128200;</div><h3>Equity curve</h3><p>Watch your balance grow or draw down trade by trade, so you can see exactly when your trading changed.</p></div>
+                <div class="feature"><div class="icon">&#127919;</div><h3>Win rate &amp; profit factor</h3><p>Starting balance, current balance, today's P&amp;L, total trades, win rate and profit factor — always up to date.</p></div>
+                <div class="feature"><div class="icon">&#129504;</div><h3>Mindset tracking</h3><p>Tag each trade Disciplined, Calm, Patient — or FOMO and Revenge — and see which mindset actually makes you money.</p></div>
+                <div class="feature"><div class="icon">&#128269;</div><h3>Filters by pair, setup &amp; session</h3><p>Filter your history by pair, strategy or session (New York, London, Asian, Tokyo, Sydney) to find your real edge.</p></div>
+                <div class="feature"><div class="icon">&#9878;&#65039;</div><h3>Risk &amp; position calculator</h3><p>Enter balance, risk % and stop loss to get your risk amount and suggested lot size before you enter a trade.</p></div>
+            </div>
+        </section>
+
+        <section id="how" class="section">
+            <h2>How it works</h2>
+            <p class="sub">Start in under a minute — with the demo, or with a free account that saves your journal.</p>
+            <div class="steps">
+                <div class="feature"><div class="step-num">1</div><h3>Try the demo or sign up</h3><p>Open the demo with a name and starting balance, or create a free account with your Gmail address.</p></div>
+                <div class="feature"><div class="step-num">2</div><h3>Log every trade</h3><p>Add each trade with its session, pair, P&amp;L, mindset and setup. Record withdrawals too, so your balance stays honest.</p></div>
+                <div class="feature"><div class="step-num">3</div><h3>Review weekly</h3><p>Check your equity curve, win rate and profit factor, filter by setup and mindset, and fix one leak at a time.</p></div>
+            </div>
+        </section>
+
+        <section id="faq" class="section">
+            <h2>Frequently asked questions</h2>
+            <p class="sub">Quick answers before you start.</p>
+            <details class="faq"><summary>Is Pro Trading Journal free?</summary><p>Yes. You can create a free account and use the journal, dashboard, equity curve and risk calculator. The demo is free too and needs no account.</p></details>
+            <details class="faq"><summary>What can I journal?</summary><p>Any market you trade — indices like USTEC/US100, gold (XAUUSD), forex pairs, crypto and more. You enter each trade's pair, session, direction and net P&amp;L yourself.</p></details>
+            <details class="faq"><summary>What happens to my demo data?</summary><p>The demo runs only in your browser session. Each visitor gets a separate session, each new day starts fresh, and clicking Exit clears it. Create a free account to save your trades.</p></details>
+            <details class="faq"><summary>Where are my saved trades stored?</summary><p>Trades saved under your account are stored in our database (Supabase) linked to your user account, so you can sign in and see them again. We do not sell your trading data.</p></details>
+            <details class="faq"><summary>Is this financial advice?</summary><p>No. Pro Trading Journal is a record-keeping and review tool for education and discipline. It does not give signals or financial advice, and trading involves risk of loss.</p></details>
+        </section>
+
+        <footer class="footer">
+            <p><strong style="color:#f8fafc;">Pro Trading Journal</strong> — track every trade, trade with discipline.</p>
+            <p>Educational tool only, not financial advice. Trading forex, indices, gold and crypto involves substantial risk of loss. Past performance in your journal does not guarantee future results.</p>
+            <p>Some links inside the dashboard are partner/referral links; if you open an account through them, we may earn a commission at no extra cost to you.</p>
+            <p>&copy; <span id="yearNow">2026</span> tradingjournal.online &middot; <a href="#features">Features</a> &middot; <a href="#faq">FAQ</a> &middot; <a href="#get-started">Sign In</a></p>
+        </footer>
+    </main>
 
     <!-- FORGOT PASSWORD MODAL -->
     <div id="forgotModal" class="modal-backdrop hidden">
@@ -183,7 +308,7 @@
                 <button type="button" id="closeQuickSupportBtn" class="btn btn-dark" style="padding: 4px 10px;">X</button>
             </div>
             <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.5;">
-                If you have any issue with login, sign up, or verification, please try a new Gmail or contact our support team.
+                If you have any issue with login, sign up, or verification: first check your spam folder for the confirmation/reset email, make sure you are using the same Gmail address you signed up with, and try Forgot Password to reset your password. If it still does not work, try signing up with a new Gmail address.
             </p>
             <button type="button" id="doneQuickSupportBtn" class="btn btn-green" style="width: 100%;">Close</button>
         </div>
@@ -365,6 +490,7 @@
                 <p id="sessionLabel" style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Ready</p>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button type="button" id="setStartBalBtn" class="btn btn-dark">Starting Balance</button>
                 <button type="button" id="openCalcBtn" class="btn btn-dark">Risk Calculator</button>
                 <button type="button" id="openToolsBtn" class="btn btn-dark">Referrals & Support</button>
                 <button type="button" id="openWithdrawBtn" class="btn btn-amber">Withdraw</button>
@@ -470,6 +596,10 @@
         };
         let chartInstance = null;
 
+        function escapeHtml(v) {
+            return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+        }
+
         function todayStr() {
             const d = new Date();
             const y = d.getFullYear();
@@ -563,11 +693,13 @@
             document.getElementById("forgotModal").classList.add("hidden");
             document.getElementById("quickSupportModal").classList.add("hidden");
             document.getElementById("authModal").classList.remove("hidden");
+            document.getElementById("landing").classList.remove("hidden");
             renderDashboard();
         }
 
         function showDashboard() {
             document.getElementById("authModal").classList.add("hidden");
+            document.getElementById("landing").classList.add("hidden");
             document.getElementById("demoModal").classList.add("hidden");
             document.getElementById("forgotModal").classList.add("hidden");
             document.getElementById("quickSupportModal").classList.add("hidden");
@@ -641,7 +773,8 @@
             state.mode = "user";
             state.user = user;
             state.demoSession = null;
-            state.startingBalance = 1000;
+            const savedStart = parseFloat(localStorage.getItem("ptj_start_" + user.id));
+            state.startingBalance = isNaN(savedStart) ? 1000 : savedStart;
             state.trades = [];
 
             document.getElementById("sessionLabel").textContent = `Account: ${user.email}`;
@@ -685,7 +818,7 @@
         function renderDashboard() {
             const startBal = Number(state.startingBalance) || 0;
             const today = todayStr();
-            const visibleTrades = getFilteredTrades();
+            const visibleTrades = getFilteredTrades().slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
 
             let netPnl = 0;
             let todayPnl = 0;
@@ -724,10 +857,10 @@
 
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
-                    <td>${t.date || ""}</td>
+                    <td>${escapeHtml(t.date || "")}</td>
                     <td>${t.session || "New York"}</td>
-                    <td>${t.pair || ""}</td>
-                    <td>${t.side || ""}</td>
+                    <td>${escapeHtml(t.pair || "")}</td>
+                    <td>${escapeHtml(t.side || "")}</td>
                     <td style="color:${pnl >= 0 ? "#34d399" : "#f43f5e"};font-weight:700;">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}</td>
                     <td>${t.mindset || "-"}</td>
                     <td>${t.setup || "-"}</td>
@@ -774,6 +907,22 @@
             switchTab("signin");
             updateCalc();
 
+            document.getElementById("yearNow").textContent = new Date().getFullYear();
+            document.getElementById("landingDemoBtn").addEventListener("click", openDemoModal);
+            document.getElementById("landingSignUpBtn").addEventListener("click", () => {
+                switchTab("signup");
+                document.getElementById("get-started").scrollIntoView({ behavior: "smooth" });
+            });
+            document.getElementById("setStartBalBtn").addEventListener("click", () => {
+                const val = prompt("Enter your starting balance ($):", state.startingBalance || 1000);
+                if (val === null) return;
+                const num = parseFloat(val);
+                if (isNaN(num) || num < 0) { alert("Please enter a valid amount."); return; }
+                state.startingBalance = num;
+                if (state.mode === "user" && state.user) localStorage.setItem("ptj_start_" + state.user.id, String(num));
+                if (state.mode === "demo") saveDemoSnapshot();
+                renderDashboard();
+            });
             document.getElementById("showSignInBtn").addEventListener("click", () => switchTab("signin"));
             document.getElementById("showSignUpBtn").addEventListener("click", () => switchTab("signup"));
             document.getElementById("demoFromSignInBtn").addEventListener("click", openDemoModal);
