@@ -880,7 +880,46 @@
             if(state.accountId) sel.value=state.accountId;
             const acc=currentAccount(); if(acc) state.startingBalance=Number(acc.starting_balance)||0;
         }
-        function accountTrades(){ return state.accountId ? state.trades.filter(t=>t.account_id===state.accountId) : state.trades; }
+        function accountTrades(){ return state.accountId ? state.trades.filter(t=>t.account_id===state.accountId || !t.account_id) : state.trades; }
+        // Re-check the selected account against the database before saving.
+        // A page left open while accounts were being set up can hold a stale
+        // account id, which made Supabase reject the trade (foreign key).
+        async function ensureValidAccount(){
+            if(!sb || !state.user) return null;
+            const { data: accs, error } = await sb.from("accounts").select("id,name,starting_balance").eq("user_id", state.user.id).order("created_at",{ascending:true});
+            if(!error && Array.isArray(accs) && accs.length){
+                state.accounts = accs;
+                if(!state.accounts.some(a=>a.id===state.accountId)) state.accountId = state.accounts[0].id;
+                renderAccountSelect();
+                return state.accountId;
+            }
+            if(!error && Array.isArray(accs) && !accs.length){
+                const { data: created } = await sb.from("accounts").insert({user_id:state.user.id,name:"Main Account",starting_balance:state.startingBalance}).select("id,name,starting_balance").single();
+                if(created){ state.accounts=[created]; state.accountId=created.id; renderAccountSelect(); return created.id; }
+            }
+            return state.accounts.some(a=>a.id===state.accountId) ? state.accountId : null;
+        }
+        async function insertTradeEntry(entry){
+            const accountId = await ensureValidAccount();
+            let res = await sb.from("trades").insert({
+                user_id: state.user.id, account_id: accountId,
+                trade_date: entry.date, session: entry.session, pair: entry.pair,
+                trade_type: entry.side, pnl: entry.pnl, mindset: entry.mindset || "", setup: entry.setup || ""
+            }).select("id").single();
+            // One retry with no account link if the account link is rejected,
+            // so the trade itself is never lost.
+            if(res.error && accountId && /foreign key|account_id/i.test(res.error.message||"")){
+                res = await sb.from("trades").insert({
+                    user_id: state.user.id, account_id: null,
+                    trade_date: entry.date, session: entry.session, pair: entry.pair,
+                    trade_type: entry.side, pnl: entry.pnl, mindset: entry.mindset || "", setup: entry.setup || ""
+                }).select("id").single();
+                if(!res.error && res.data){ entry.id=res.data.id; entry.account_id=null; }
+                return res;
+            }
+            if(!res.error && res.data){ entry.id=res.data.id; entry.account_id=accountId; }
+            return res;
+        }
 
         function getFilteredTrades() {
             const pairFilter = (document.getElementById("filterPair").value || "").trim().toUpperCase();
@@ -1148,17 +1187,8 @@
                 };
 
                 if (state.mode === "user" && sb && state.user) {
-                    const { data, error } = await sb.from("trades").insert({
-                        user_id: state.user.id, account_id: (state.accounts.some(a=>a.id===state.accountId) ? state.accountId : null),
-                        trade_date: entry.date,
-                        session: entry.session,
-                        pair: entry.pair,
-                        trade_type: entry.side,
-                        pnl: entry.pnl,
-                        mindset: entry.mindset,
-                        setup: entry.setup
-                    }).select("id").single();
-                    if (error) { showToast('Could NOT be saved: '+error.message, true); return; } if (data) { entry.id=data.id; entry.account_id=state.accountId; }
+                    const { error } = await insertTradeEntry(entry);
+                    if (error) { showToast('Could NOT be saved: '+error.message, true); return; }
                 }
 
                 state.trades.push(entry);
@@ -1300,17 +1330,9 @@
                 const newTrade = { id: null, date, session, pair, side, pnl, mindset, setup };
 
                 if (state.mode === "user" && sb && state.user) {
-                    const { data, error } = await sb.from("trades").insert({
-                        user_id: state.user.id, account_id: (state.accounts.some(a=>a.id===state.accountId) ? state.accountId : null),
-                        trade_date: date,
-                        session,
-                        pair,
-                        trade_type: side,
-                        pnl,
-                        mindset,
-                        setup
-                    }).select("id").single();
-                    if (error) { showToast('Trade could NOT be saved: '+error.message, true); return; } if (data) { newTrade.id=data.id; newTrade.account_id=state.accountId; showToast('Trade saved successfully.', false); }
+                    const { error } = await insertTradeEntry(newTrade);
+                    if (error) { showToast('Trade could NOT be saved: '+error.message, true); return; }
+                    showToast('Trade saved successfully.', false);
                 }
 
                 state.trades.push(newTrade);
@@ -1335,11 +1357,8 @@
                 if (isNaN(amt) || amt <= 0) { alert("Please enter a valid amount."); return; }
                 const entry = { id: null, date: todayStr(), session: "Deposit", pair: "DEPOSIT", side: "BUY", pnl: amt, mindset: "", setup: "Deposit" };
                 if (state.mode === "user" && sb && state.user) {
-                    const { data, error } = await sb.from("trades").insert({
-                        user_id: state.user.id, account_id: (state.accounts.some(a=>a.id===state.accountId) ? state.accountId : null), trade_date: entry.date, session: entry.session,
-                        pair: entry.pair, trade_type: entry.side, pnl: entry.pnl, mindset: "", setup: entry.setup
-                    }).select("id").single();
-                    if (error) { showToast('Could NOT be saved: '+error.message, true); return; } if (data) { entry.id=data.id; entry.account_id=state.accountId; }
+                    const { error } = await insertTradeEntry(entry);
+                    if (error) { showToast('Could NOT be saved: '+error.message, true); return; }
                 }
                 state.trades.push(entry);
                 if (state.mode === "demo") saveDemoSnapshot();
