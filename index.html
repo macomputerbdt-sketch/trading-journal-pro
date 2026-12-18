@@ -1149,7 +1149,7 @@
 
                 if (state.mode === "user" && sb && state.user) {
                     const { data, error } = await sb.from("trades").insert({
-                        user_id: state.user.id, account_id: state.accountId,
+                        user_id: state.user.id, account_id: state.accountId || null,
                         trade_date: entry.date,
                         session: entry.session,
                         pair: entry.pair,
@@ -1301,7 +1301,7 @@
 
                 if (state.mode === "user" && sb && state.user) {
                     const { data, error } = await sb.from("trades").insert({
-                        user_id: state.user.id, account_id: state.accountId,
+                        user_id: state.user.id, account_id: state.accountId || null,
                         trade_date: date,
                         session,
                         pair,
@@ -1336,7 +1336,7 @@
                 const entry = { id: null, date: todayStr(), session: "Deposit", pair: "DEPOSIT", side: "BUY", pnl: amt, mindset: "", setup: "Deposit" };
                 if (state.mode === "user" && sb && state.user) {
                     const { data, error } = await sb.from("trades").insert({
-                        user_id: state.user.id, account_id: state.accountId, trade_date: entry.date, session: entry.session,
+                        user_id: state.user.id, account_id: state.accountId || null, trade_date: entry.date, session: entry.session,
                         pair: entry.pair, trade_type: entry.side, pnl: entry.pnl, mindset: "", setup: entry.setup
                     }).select("id").single();
                     if (error) { showToast('Could NOT be saved: '+error.message, true); return; } if (data) { entry.id=data.id; entry.account_id=state.accountId; }
