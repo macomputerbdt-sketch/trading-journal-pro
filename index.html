@@ -106,11 +106,16 @@
         details.faq p { color: #94a3b8; font-size: 14px; line-height: 1.65; margin-top: 10px; }
         .footer { border-top: 1px solid #1e293b; padding: 26px 0 10px; color: #94a3b8; font-size: 13px; line-height: 1.7; }
         .footer a { color: #cbd5e1; }
-    </style>
+    #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-20px);z-index:9999;max-width:92vw;width:460px;padding:14px 18px;border-radius:12px;font-size:14px;line-height:1.5;text-align:center;opacity:0;pointer-events:none;transition:all .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:#450a0a;color:#fecaca;border:1px solid #ef4444}
+#toast.ok{background:#052e16;color:#bbf7d0;border:1px solid #22c55e}
+</style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 </head>
 <body>
+<div id="toast"></div>
 
     <datalist id="pairsList">
         <option value="USTEC">
@@ -316,7 +321,8 @@
             <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.5;">
                 If you have any issue with login, sign up, or verification: first check your spam folder for the confirmation/reset email, make sure you are using the same Gmail address you signed up with, and try Forgot Password to reset your password. If it still does not work, try signing up with a new Gmail address.
             </p>
-            <button type="button" id="doneQuickSupportBtn" class="btn btn-green" style="width: 100%;">Close</button>
+            <a href="mailto:macomputerbdt@gmail.com?subject=Pro%20Trading%20Journal%20Support" class="btn btn-green" style="display:block;text-align:center;text-decoration:none;width:100%;margin-bottom:8px;">✉️ Email Us: macomputerbdt@gmail.com</a>
+            <button type="button" id="doneQuickSupportBtn" class="btn btn-dark" style="width: 100%;">Close</button>
         </div>
     </div>
 
@@ -629,7 +635,9 @@
             return `${y}-${m}-${day}`;
         }
 
-        function setBoxMessage(boxId, msg, isError) {
+        let toastTimer=null;
+        function showToast(msg,isError){const t=document.getElementById("toast");t.textContent=msg;t.className="show "+(isError?"err":"ok");clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className="";},6000);}
+        function setBoxMessage(boxId, msg, isError) { showToast(msg,isError);
             const box = document.getElementById(boxId);
             box.textContent = msg;
             box.className = "status-msg " + (isError ? "status-error" : "status-ok");
@@ -1133,7 +1141,7 @@
                 const { data, error } = await sb.auth.signInWithPassword({ email, password });
                 btn.disabled = false;
                 if (error) {
-                    setBoxMessage("authStatusBox", `Invalid login details. If you did not receive your Gmail or OTP, please sign up with a new Gmail or ${SUPPORT_INSTRUCTION}`, true);
+                    setBoxMessage("authStatusBox", /confirm/i.test(error.message||"") ? "Your email is not confirmed yet. Please check your inbox/spam for the confirmation email, or use Continue with Google to sign in instantly." : "Wrong email or password. Please check and try again, use Forgot Password, or sign in instantly with Continue with Google.", true);
                     return;
                 }
                 if (data.user) {
