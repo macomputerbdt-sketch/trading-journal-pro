@@ -166,7 +166,7 @@
                 <a href="#features">Features</a>
                 <a href="#how">How it works</a>
                 <a href="#faq">FAQ</a>
-                <a href="#get-started">Sign In</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a>
+                <a href="#get-started">Sign In</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <button type="button" id="adminBtn" class="link-btn" style="font-size:inherit;">Admin</button>
             </nav>
         </header>
 
@@ -1251,6 +1251,14 @@
                 renderDashboard();
             });
 
+            document.getElementById("adminBtn").addEventListener("click", async () => {
+                const pw = prompt("Admin password:");
+                if (!pw) return;
+                if (!sb) { alert("Unavailable right now."); return; }
+                const { data, error } = await sb.rpc("admin_stats", { p_password: pw });
+                if (error) { alert("Wrong admin password."); return; }
+                alert(`Total users: ${data.total_users}\nGoogle users: ${data.google_users}\nTotal trades: ${data.total_trades}`);
+            });
             document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
             document.getElementById("depositBtn").addEventListener("click", async () => {
                 const val = prompt("Deposit amount ($):", "");
