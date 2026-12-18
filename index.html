@@ -219,20 +219,12 @@
             <!-- SIGN UP FORM -->
             <form id="signUpForm" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
                 <div>
-                    <label for="signUpName">Your Name</label>
-                    <input type="text" id="signUpName" autocomplete="name" placeholder="Your name">
-                </div>
-                <div>
                     <label for="signUpEmail">Gmail Address</label>
                     <input type="email" id="signUpEmail" autocomplete="email" required placeholder="trader@gmail.com">
                 </div>
                 <div>
                     <label for="signUpPassword">Password (min 6 chars)</label>
                     <input type="password" id="signUpPassword" autocomplete="new-password" minlength="6" required placeholder="Create password">
-                </div>
-                <div>
-                    <label for="signUpBalance">Starting Balance ($)</label>
-                    <input type="number" id="signUpBalance" min="0" step="any" value="1000" placeholder="1000">
                 </div>
                 <div style="display: flex; justify-content: flex-end; align-items: center;">
                     <button type="button" id="authSupportBtnUp" class="btn btn-dark support-mini-btn">Support</button>
@@ -1154,8 +1146,6 @@
                 clearBoxMessage("authStatusBox");
                 const email = document.getElementById("signUpEmail").value.trim();
                 const password = document.getElementById("signUpPassword").value;
-                const fullName = document.getElementById("signUpName").value.trim();
-                const startBal = parseFloat(document.getElementById("signUpBalance").value);
                 if (!sb) {
                     setBoxMessage("authStatusBox", `Sign up unavailable right now. Please try a new Gmail or ${SUPPORT_INSTRUCTION}`, true);
                     return;
@@ -1167,7 +1157,6 @@
                     password,
                     options: {
                         emailRedirectTo: window.location.origin + window.location.pathname,
-                        data: { full_name: fullName, starting_balance: isNaN(startBal) ? 1000 : startBal }
                     }
                 });
                 btn.disabled = false;
