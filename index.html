@@ -113,7 +113,7 @@
 </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-</head>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#020617"></head>
 <body>
 <div id="toast"></div>
 
@@ -1411,5 +1411,15 @@
             }
         });
     </script>
+<button id="installBtn" style="display:none;position:fixed;right:16px;bottom:16px;z-index:9998;width:56px;height:56px;border-radius:50%;border:none;background:#059669;color:#fff;font-size:24px;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer;" title="Install App">⬇</button>
+<script>
+(function(){let deferred=null;const btn=document.getElementById('installBtn');
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+const installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!installed){btn.style.display='block';setTimeout(()=>{btn.style.display='none';},15000);}});
+window.addEventListener('appinstalled',()=>{btn.style.display='none';deferred=null;});
+btn.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;if(r.outcome==='accepted')btn.style.display='none';deferred=null;});
+})();
+</script>
 </body>
 </html>
